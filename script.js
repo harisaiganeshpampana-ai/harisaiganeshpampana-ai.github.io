@@ -18,7 +18,11 @@ const SETTINGS = {
 
   // true  = visitors must fill the contact form before the floating WhatsApp button opens chat
   // false = the floating WhatsApp button opens chat straight away
-  whatsappAfterForm: true
+  whatsappAfterForm: true,
+
+  // Address of your AI chat backend (Cloudflare Worker).
+  // Leave empty "" to use the built-in auto-replies only.
+  aiChatUrl: ""
 };
 
 /* =========================================================
@@ -342,17 +346,56 @@ document.addEventListener("DOMContentLoaded", function () {
     body.scrollTop = body.scrollHeight;
   }
 
-  function botReply(text) {
+  const history = []; // conversation sent to the AI (visitor + assistant turns)
+
+  function showTyping() {
     const typing = document.createElement("div");
     typing.className = "chat__msg chat__msg--bot chat__typing";
     typing.innerHTML = "<span></span><span></span><span></span>";
     body.appendChild(typing);
     body.scrollTop = body.scrollHeight;
-    setTimeout(function () {
-      typing.remove();
-      const a = findAnswer(text);
-      addMsg(a.reply, "bot", a.buttons);
-    }, 650);
+    return typing;
+  }
+
+  // Offline answer from the built-in list
+  function localReply(text) {
+    const a = findAnswer(text);
+    addMsg(a.reply, "bot", a.buttons);
+    history.push({ role: "assistant", content: a.reply });
+  }
+
+  function botReply(text) {
+    history.push({ role: "user", content: text });
+    const typing = showTyping();
+
+    if (!SETTINGS.aiChatUrl) {
+      setTimeout(function () { typing.remove(); localReply(text); }, 650);
+      return;
+    }
+
+    input.disabled = true;
+    fetch(SETTINGS.aiChatUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history.slice(-12) })
+    })
+      .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+      .then(function (r) {
+        typing.remove();
+        if (!r.ok || !r.data.reply) throw new Error(r.data.error || "No reply");
+        const reply = r.data.reply;
+        const wantsContact = /consult|contact page|contact form/i.test(reply);
+        addMsg(reply, "bot", wantsContact ? [["Book free consultation", "contact.html"]] : null);
+        history.push({ role: "assistant", content: reply });
+      })
+      .catch(function () {
+        typing.remove();
+        localReply(text); // AI not reachable: use the built-in answers instead
+      })
+      .finally(function () {
+        input.disabled = false;
+        if (window.innerWidth > 760) input.focus();
+      });
   }
 
   function ask(text) {

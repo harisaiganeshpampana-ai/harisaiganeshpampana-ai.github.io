@@ -1,0 +1,7 @@
+name = "lr-web-studio-chat"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# The Claude API key is NOT stored here.
+# Add it once with:  npx wrangler secret put ANTHROPIC_API_KEY

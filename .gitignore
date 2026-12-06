@@ -3,3 +3,6 @@ HOW-TO-PUBLISH.md
 logo-full.png
 logo-instagram.png
 logo.svg
+worker/node_modules/
+worker/.wrangler/
+worker/.dev.vars

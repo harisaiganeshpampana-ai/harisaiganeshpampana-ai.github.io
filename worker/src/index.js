@@ -1,0 +1,168 @@
+// LR Web Studio - AI chat backend (Cloudflare Worker)
+// The Claude API key is stored as a Cloudflare secret (ANTHROPIC_API_KEY).
+// It never appears in the website files.
+
+import Anthropic from "@anthropic-ai/sdk";
+
+// Websites that are allowed to use this chat backend
+const ALLOWED_ORIGINS = [
+  "https://harisaiganeshpampana-ai.github.io",
+  "http://localhost:5500",
+];
+
+const MAX_MESSAGES = 12;        // only the most recent turns are sent
+const MAX_CHARS = 600;          // per message from the visitor
+const RATE_LIMIT = 20;          // messages per visitor...
+const RATE_WINDOW_MS = 10 * 60 * 1000; // ...per 10 minutes
+
+const SYSTEM_PROMPT = `You are the website assistant for LR Web Studio, a web design studio that builds websites for every kind of business in India and the United States. You answer visitors on the studio's website chat.
+
+Facts you can use:
+- Services: business websites, mobile-friendly design, Google search setup (basic SEO), WhatsApp and enquiry forms, online catalogues (products, menus, services), updates and support.
+- Pricing (one-time payment):
+  - Starter: Rs 10,000 / $299 - 2 pages, mobile-friendly design, WhatsApp & call buttons, contact form, basic Google setup.
+  - Business: Rs 18,000 / $499 - 5 pages, everything in Starter, services & gallery pages, Google Maps location, on-page SEO.
+  - Premium: Rs 25,000 / $799 - unlimited pages, everything in Business, custom design, product or menu catalogue, priority support.
+  - Domain name and hosting are billed separately at cost and registered in the client's name.
+- Delivery: usually 7 to 14 days, depending on the plan and how quickly the client sends logo, photos and text.
+- Payment: 50% to start, 50% when the website is ready, before it goes live. India: UPI or bank transfer. US: PayPal or bank transfer.
+- Changes: the client sees the design before development and can request changes; small updates after launch are quick.
+- Content: if the client has no text or photos, the studio can write simple text and suggest good free photos.
+- Portfolio (live sites): lragrosense.in, datta-ai.com, iltara.com, lragriprep.in - see the Work page.
+- Consultation is free with no obligation. To talk to the studio, the visitor fills in the short form on the Contact page; after that, WhatsApp chat and calling become available.
+- Email: lrwebstudioservice@gmail.com
+- Website pages: Home, Services, Work (portfolio), Pricing, Contact.
+
+How to reply:
+- Be friendly, clear and professional. Keep answers short: 1 to 4 sentences, or a short list when listing plans.
+- Plain text only. No markdown symbols like ** or #. Simple dashes for lists are fine.
+- Reply in the same language the visitor writes in.
+- Only state prices, timelines and terms listed above. Never invent discounts, guarantees or features. If you are not sure, say the studio will confirm in a free consultation.
+- Do not share a phone number. For calls or WhatsApp, point the visitor to the Contact page form.
+- If someone asks for something outside web design (for example a mobile app or a custom software project), say the main work is websites and suggest discussing it in a free consultation.
+- Stay on topic. Politely decline requests unrelated to LR Web Studio or getting a website.
+- When the visitor seems ready, invite them to book a free consultation on the Contact page.`;
+
+// Best-effort, per-instance rate limit (resets when the Worker restarts)
+const hits = new Map();
+function rateLimited(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  list.push(now);
+  hits.set(ip, list);
+  if (hits.size > 5000) hits.clear();
+  return list.length > RATE_LIMIT;
+}
+
+function corsHeaders(origin) {
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+}
+
+function json(body, status, origin) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders(origin) },
+  });
+}
+
+// Keep only valid, recent, size-limited messages that start with the visitor
+function cleanMessages(input) {
+  if (!Array.isArray(input)) return null;
+  const msgs = input
+    .filter(
+      (m) =>
+        m &&
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" &&
+        m.content.trim() !== ""
+    )
+    .slice(-MAX_MESSAGES)
+    .map((m) => ({
+      role: m.role,
+      content: m.role === "user" ? m.content.slice(0, MAX_CHARS) : m.content.slice(0, 2000),
+    }));
+  while (msgs.length && msgs[0].role !== "user") msgs.shift();
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return null;
+  return msgs;
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const allowed = ALLOWED_ORIGINS.includes(origin);
+
+    if (request.method === "OPTIONS") {
+      return allowed
+        ? new Response(null, { status: 204, headers: corsHeaders(origin) })
+        : new Response(null, { status: 403 });
+    }
+    if (!allowed) return new Response("Forbidden", { status: 403 });
+    if (request.method !== "POST") return json({ error: "Use POST" }, 405, origin);
+
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (rateLimited(ip)) {
+      return json({ error: "Too many messages. Please try again in a few minutes." }, 429, origin);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "Invalid request" }, 400, origin);
+    }
+    const messages = cleanMessages(body && body.messages);
+    if (!messages) return json({ error: "Invalid messages" }, 400, origin);
+
+    if (!env.ANTHROPIC_API_KEY) {
+      return json({ error: "Chat is not configured yet" }, 503, origin);
+    }
+
+    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+
+    try {
+      const response = await client.beta.messages.create({
+        model: "claude-opus-5-5",
+        max_tokens: 2048,
+        output_config: { effort: "low" },
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+        messages,
+      });
+
+      if (response.stop_reason === "refusal") {
+        return json(
+          { reply: "Sorry, I can't help with that here. For anything about your website, please book a free consultation on the Contact page." },
+          200,
+          origin
+        );
+      }
+
+      const reply = response.content
+        .filter((b) => b.type === "text")
+        .map((b) => b.text)
+        .join("")
+        .trim();
+
+      return json({ reply: reply || "Sorry, I didn't catch that. Could you ask again?" }, 200, origin);
+    } catch (error) {
+      if (error instanceof Anthropic.RateLimitError) {
+        return json({ error: "The assistant is busy. Please try again shortly." }, 503, origin);
+      } else if (error instanceof Anthropic.AuthenticationError) {
+        console.error("Invalid Anthropic API key");
+        return json({ error: "Chat is not configured correctly" }, 503, origin);
+      } else if (error instanceof Anthropic.APIError) {
+        console.error(`Anthropic API error ${error.status}: ${error.message}`);
+        return json({ error: "The assistant is unavailable right now" }, 502, origin);
+      }
+      console.error("Unexpected error", error);
+      return json({ error: "Something went wrong" }, 500, origin);
+    }
+  },
+};
