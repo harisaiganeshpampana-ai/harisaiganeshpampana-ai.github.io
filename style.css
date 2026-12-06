@@ -1252,3 +1252,6 @@ a.fab { text-decoration: none; }
   .admin-card__grid dt { margin-top: 6px; }
 }
 .admin__tools select { width: auto; min-width: 180px; }
+.admin-source { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 6px; font-size: .7rem; font-weight: 700; vertical-align: middle; }
+.admin-source--wa { background: #dcfce7; color: #15803d; }
+.admin-source--web { background: #eef2fd; color: #2252d6; }

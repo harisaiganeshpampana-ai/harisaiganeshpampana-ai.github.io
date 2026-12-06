@@ -5,3 +5,15 @@ compatibility_flags = ["nodejs_compat"]
 
 # The Claude API key is NOT stored here.
 # Add it once with:  npx wrangler secret put ANTHROPIC_API_KEY
+
+# WhatsApp chat memory (recent messages per customer)
+[[kv_namespaces]]
+binding = "WA_CHATS"
+id = "735d323368a943539c715ccc148eeaee"
+
+[vars]
+# Meta Graph API version used for WhatsApp
+GRAPH_VERSION = "v23.0"
+
+# WhatsApp secrets (added with "npx wrangler secret put NAME"):
+# WA_TOKEN, WA_PHONE_ID, WA_APP_SECRET, WA_VERIFY_TOKEN, FIREBASE_SA

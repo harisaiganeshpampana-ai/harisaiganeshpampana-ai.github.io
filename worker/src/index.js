@@ -3,6 +3,7 @@
 // It never appears in the website files.
 
 import Anthropic from "@anthropic-ai/sdk";
+import { handleWhatsApp } from "./whatsapp.js";
 
 // Websites that are allowed to use this chat backend
 const ALLOWED_ORIGINS = [
@@ -149,8 +150,67 @@ function cleanMessages(input) {
   return msgs;
 }
 
+// Ask Claude, run the booking tool if needed, and return { reply, booking, refused }
+export async function askClaude(env, system, messages, savedText) {
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const request = {
+    model: "claude-haiku-5-5",
+    max_tokens: 2048,
+    output_config: { effort: "low" },
+    system,
+    tools: [BOOKING_TOOL],
+    messages,
+  };
+  let response = await client.messages.create(request);
+  let booking = null;
+
+  // The AI wants to save a booking: check it, then let the AI write the confirmation
+  if (response.stop_reason === "tool_use") {
+    const call = response.content.find((b) => b.type === "tool_use" && b.name === "save_booking");
+    booking = call ? cleanBooking(call.input) : null;
+    const result = booking
+      ? savedText
+      : "Not saved: some required details are missing or the phone number is not valid. Ask the visitor for them.";
+    response = await client.messages.create({
+      ...request,
+      messages: [
+        ...messages,
+        { role: "assistant", content: response.content },
+        {
+          role: "user",
+          content: response.content
+            .filter((b) => b.type === "tool_use")
+            .map((b) => ({
+              type: "tool_result",
+              tool_use_id: b.id,
+              content: b.id === (call && call.id) ? result : "Unknown tool.",
+              ...(b.id === (call && call.id) && booking ? {} : { is_error: true }),
+            })),
+        },
+      ],
+    });
+  }
+
+  if (response.stop_reason === "refusal") return { reply: "", booking: null, refused: true };
+  const reply = response.content
+    .filter((b) => b.type === "text")
+    .map((b) => b.text)
+    .join("")
+    .trim();
+  return { reply, booking, refused: false };
+}
+
+export function baseSystem() {
+  return [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }];
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    // WhatsApp (Meta) webhook: no browser, no CORS
+    if (url.pathname === "/whatsapp") return handleWhatsApp(request, env, ctx);
+
     const origin = request.headers.get("Origin") || "";
     const allowed = ALLOWED_ORIGINS.includes(origin);
 
@@ -181,7 +241,7 @@ export default {
     }
 
     // Logged-in visitor: name and email from their account (only used to avoid asking twice)
-    const system = [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }];
+    const system = baseSystem();
     const profile = body && body.profile;
     if (profile && typeof profile === "object") {
       const pname = typeof profile.name === "string" ? profile.name.replace(/[\r\n]/g, " ").trim().slice(0, 80) : "";
@@ -198,65 +258,24 @@ export default {
       }
     }
 
-    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-
     try {
-      const request = {
-        model: "claude-haiku-5-5",
-        max_tokens: 2048,
-        output_config: { effort: "low" },
+      const out = await askClaude(
+        env,
         system,
-        tools: [BOOKING_TOOL],
         messages,
-      };
-      let response = await client.messages.create(request);
-      let booking = null;
-
-      // The AI wants to save a booking: check it, then let the AI write the confirmation
-      if (response.stop_reason === "tool_use") {
-        const call = response.content.find((b) => b.type === "tool_use" && b.name === "save_booking");
-        booking = call ? cleanBooking(call.input) : null;
-        const result = booking
-          ? "Saved. The booking details are shown to the visitor with a Send on WhatsApp button."
-          : "Not saved: some required details are missing or the phone number is not valid. Ask the visitor for them.";
-        response = await client.messages.create({
-          ...request,
-          messages: [
-            ...messages,
-            { role: "assistant", content: response.content },
-            {
-              role: "user",
-              content: response.content
-                .filter((b) => b.type === "tool_use")
-                .map((b) => ({
-                  type: "tool_result",
-                  tool_use_id: b.id,
-                  content: b.id === (call && call.id) ? result : "Unknown tool.",
-                  ...(b.id === (call && call.id) && booking ? {} : { is_error: true }),
-                })),
-            },
-          ],
-        });
-      }
-
-      if (response.stop_reason === "refusal") {
+        "Saved. The booking details are shown to the visitor with a Send on WhatsApp button."
+      );
+      if (out.refused) {
         return json(
           { reply: "Sorry, I can't help with that here. For anything about your website, please book a free consultation on the Contact page." },
           200,
           origin
         );
       }
-
-      const reply = response.content
-        .filter((b) => b.type === "text")
-        .map((b) => b.text)
-        .join("")
-        .trim();
-
-      if (booking) {
-        return json({ reply: reply || "Thank you, your free consultation is booked.", booking }, 200, origin);
+      if (out.booking) {
+        return json({ reply: out.reply || "Thank you, your free consultation is booked.", booking: out.booking }, 200, origin);
       }
-      return json({ reply: reply || "Sorry, I didn't catch that. Could you ask again?" }, 200, origin);
+      return json({ reply: out.reply || "Sorry, I didn't catch that. Could you ask again?" }, 200, origin);
     } catch (error) {
       if (error instanceof Anthropic.RateLimitError) {
         return json({ error: "The assistant is busy. Please try again shortly." }, 503, origin);

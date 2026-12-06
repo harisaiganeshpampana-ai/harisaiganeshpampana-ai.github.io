@@ -1,0 +1,185 @@
+// LR Web Studio - WhatsApp auto-replies with Claude (Meta WhatsApp Cloud API)
+//
+// Secrets (added with "npx wrangler secret put NAME", never stored in files):
+//   WA_TOKEN         - Meta access token that can send messages
+//   WA_PHONE_ID      - "Phone number ID" from Meta's WhatsApp > API Setup page
+//   WA_APP_SECRET    - Meta app secret (to check that messages really come from Meta)
+//   WA_VERIFY_TOKEN  - any long random text, also typed into Meta's webhook settings
+//   FIREBASE_SA      - Firebase service account JSON (to save bookings for the admin portal)
+// Storage: KV namespace "WA_CHATS" keeps recent messages per customer.
+
+import Anthropic from "@anthropic-ai/sdk";
+import { askClaude, baseSystem } from "./index.js";
+import { saveBooking } from "./firestore.js";
+
+const HISTORY_TURNS = 24; // messages kept per customer
+const HISTORY_TTL = 60 * 60 * 24 * 7; // forget a conversation after 7 days of silence
+const MAX_TEXT = 1000;
+
+const WHATSAPP_RULES = `This conversation is happening on WhatsApp, not on the website.
+- The customer's WhatsApp number is already known: {PHONE}. When booking, confirm this number instead of asking for it (they can give a different one).
+- You are allowed to continue the chat here on WhatsApp; do not send them to the Contact page form to "unlock" WhatsApp.
+- Keep replies short and friendly, like a WhatsApp message. Plain text only, no markdown. Use simple dashes for lists.
+- For payments, share this link: https://harisaiganeshpampana-ai.github.io/pay.html
+- For the portfolio, share: https://harisaiganeshpampana-ai.github.io/work.html
+- If the customer asks to talk to a person, say the studio team will reply here personally as soon as possible.`;
+
+function ok(text = "OK") {
+  return new Response(text, { status: 200 });
+}
+
+// Check Meta's signature so nobody else can post fake messages
+async function validSignature(request, raw, secret) {
+  const header = request.headers.get("X-Hub-Signature-256") || "";
+  if (!secret || !header.startsWith("sha256=")) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw));
+  const hex = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const given = header.slice(7);
+  if (given.length !== hex.length) return false;
+  let diff = 0;
+  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ given.charCodeAt(i);
+  return diff === 0;
+}
+
+async function graph(env, path, body) {
+  const version = env.GRAPH_VERSION || "v23.0";
+  const res = await fetch(`https://graph.facebook.com/${version}/${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.WA_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) console.error("WhatsApp API error", res.status, await res.text());
+  return res.ok;
+}
+
+function sendText(env, to, text) {
+  return graph(env, `${env.WA_PHONE_ID}/messages`, {
+    messaging_product: "whatsapp",
+    to,
+    type: "text",
+    text: { body: text.slice(0, 4000), preview_url: true },
+  });
+}
+
+function markRead(env, messageId) {
+  return graph(env, `${env.WA_PHONE_ID}/messages`, {
+    messaging_product: "whatsapp",
+    status: "read",
+    message_id: messageId,
+  });
+}
+
+export async function handleWhatsApp(request, env, ctx) {
+  const url = new URL(request.url);
+
+  // 1. Meta checks the webhook once when you connect it
+  if (request.method === "GET") {
+    const mode = url.searchParams.get("hub.mode");
+    const token = url.searchParams.get("hub.verify_token");
+    const challenge = url.searchParams.get("hub.challenge") || "";
+    if (mode === "subscribe" && env.WA_VERIFY_TOKEN && token === env.WA_VERIFY_TOKEN) return ok(challenge);
+    return new Response("Forbidden", { status: 403 });
+  }
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+
+  // 2. A new message (or a delivery update) from Meta
+  const raw = await request.text();
+  if (!(await validSignature(request, raw, env.WA_APP_SECRET))) return new Response("Bad signature", { status: 401 });
+
+  let payload;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    return ok();
+  }
+
+  const incoming = [];
+  for (const entry of payload.entry || []) {
+    for (const change of entry.changes || []) {
+      const value = change.value || {};
+      const names = Object.fromEntries((value.contacts || []).map((c) => [c.wa_id, c.profile && c.profile.name]));
+      for (const m of value.messages || []) incoming.push({ m, name: names[m.from] || "" });
+    }
+  }
+
+  // Answer after replying 200 to Meta, so Meta does not retry
+  if (incoming.length) ctx.waitUntil(Promise.all(incoming.map((x) => replyTo(env, x.m, x.name))));
+  return ok();
+}
+
+async function replyTo(env, m, profileName) {
+  try {
+    if (!env.WA_CHATS) return;
+    // Meta can deliver the same message twice: answer each one only once
+    const seenKey = "seen:" + m.id;
+    if (await env.WA_CHATS.get(seenKey)) return;
+    await env.WA_CHATS.put(seenKey, "1", { expirationTtl: 60 * 60 * 24 });
+
+    const from = m.from;
+    markRead(env, m.id).catch(() => {});
+
+    let text = "";
+    if (m.type === "text") text = (m.text && m.text.body) || "";
+    else if (m.type === "button") text = (m.button && m.button.text) || "";
+    else if (m.type === "interactive") {
+      const i = m.interactive || {};
+      text = (i.button_reply && i.button_reply.title) || (i.list_reply && i.list_reply.title) || "";
+    }
+    text = text.trim().slice(0, MAX_TEXT);
+
+    if (!text) {
+      await sendText(env, from, "Thanks for your message! I can read text messages only. Please type your question and I'll reply right away.");
+      return;
+    }
+
+    // Recent conversation with this customer
+    const histKey = "chat:" + from;
+    let history = [];
+    try {
+      history = JSON.parse((await env.WA_CHATS.get(histKey)) || "[]");
+    } catch {
+      history = [];
+    }
+    history.push({ role: "user", content: text });
+    history = history.slice(-HISTORY_TURNS);
+    while (history.length && history[0].role !== "user") history.shift();
+
+    const system = baseSystem();
+    const phone = "+" + from;
+    system.push({
+      type: "text",
+      text:
+        WHATSAPP_RULES.replace("{PHONE}", phone) +
+        (profileName ? `\n- Their WhatsApp profile name is "${String(profileName).slice(0, 60)}". Confirm their real name before booking.` : ""),
+    });
+
+    let reply = "";
+    try {
+      const out = await askClaude(
+        env,
+        system,
+        history,
+        "Saved. The studio has the booking and will contact the customer here on WhatsApp at the chosen time."
+      );
+      if (out.booking) {
+        await saveBooking(env, out.booking, { source: "whatsapp", whatsapp: phone }).catch((e) =>
+          console.error("Could not save WhatsApp booking", e)
+        );
+      }
+      reply = out.refused
+        ? "Sorry, I can't help with that here. Ask me anything about getting a website for your business."
+        : out.reply || "Sorry, I didn't catch that. Could you say it again?";
+    } catch (e) {
+      if (e instanceof Anthropic.APIError) console.error("Claude error", e.status, e.message);
+      else console.error("Reply error", e);
+      reply = "Thanks for your message! Our assistant is busy right now. The LR Web Studio team will reply to you here shortly.";
+    }
+
+    history.push({ role: "assistant", content: reply });
+    await env.WA_CHATS.put(histKey, JSON.stringify(history.slice(-HISTORY_TURNS)), { expirationTtl: HISTORY_TTL });
+    await sendText(env, from, reply);
+  } catch (e) {
+    console.error("WhatsApp handler error", e);
+  }
+}

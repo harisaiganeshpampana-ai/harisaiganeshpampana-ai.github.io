@@ -428,7 +428,9 @@ async function start() {
     const card = el("article", "admin-card");
     const head = el("div", "admin-card__head");
     const left = el("div");
-    left.appendChild(el("h3", "", b.name || "No name"));
+    const h3 = el("h3", "", b.name || "No name");
+    h3.appendChild(el("span", "admin-source admin-source--" + (b.source === "whatsapp" ? "wa" : "web"), b.source === "whatsapp" ? "WhatsApp" : "Website"));
+    left.appendChild(h3);
     const date = b.createdAt?.seconds ? new Date(b.createdAt.seconds * 1000).toLocaleString() : "";
     left.appendChild(el("p", "admin-card__date", date));
     const badge = el("span", "admin-badge admin-badge--" + (b.status || "booked"), STATUS_LABEL[b.status] || "Booked");
