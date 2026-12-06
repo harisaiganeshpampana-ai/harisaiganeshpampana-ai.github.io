@@ -407,7 +407,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function showTyping() {
       const typing = document.createElement("div");
       typing.className = "chat__msg chat__msg--bot chat__typing";
-      typing.innerHTML = "<span></span><span></span><span></span>";
+      typing.innerHTML = '<span class="chat__dots"><i></i><i></i><i></i></span><span class="chat__thinking">Thinking</span>';
       body.appendChild(typing);
       body.scrollTop = body.scrollHeight;
       return typing;
@@ -430,12 +430,20 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       input.disabled = true;
-      fetch(SETTINGS.aiChatUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history.slice(-30) })
-      })
-        .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+      function callAI() {
+        return fetch(SETTINGS.aiChatUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: history.slice(-30) })
+        }).then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); });
+      }
+      // If the first try fails (weak internet, busy server), wait a moment and try once more
+      callAI()
+        .then(function (r) {
+          if (r.ok && r.data.reply) return r;
+          throw new Error("retry");
+        })
+        .catch(function () { return new Promise(function (ok) { setTimeout(ok, 1200); }).then(callAI); })
         .then(function (r) {
           typing.remove();
           if (!r.ok || !r.data.reply) throw new Error(r.data.error || "No reply");
