@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment | LR Web Studio</title>
+  <meta name="description" content="Pay securely for your LR Web Studio website: 50% advance to start, 50% balance before launch. UPI, cards, net banking and PayPal.">
+  <meta name="theme-color" content="#0f172a">
+  <meta property="og:title" content="Payment | LR Web Studio">
+  <meta property="og:description" content="Pay securely for your LR Web Studio website: 50% advance to start, 50% balance before launch. UPI, cards, net banking and PayPal.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Opening animation: shown only the first time someone visits -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        if (localStorage.getItem("lr_intro_seen") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        localStorage.setItem("lr_intro_seen", "yes");
+      } catch (e) { return; }
+      d.classList.add("intro");
+      window.lrEndIntro = function () {
+        if (!d.classList.contains("intro") || d.classList.contains("intro-out")) return;
+        d.classList.add("intro-out");
+        setTimeout(function () { d.classList.remove("intro", "intro-out"); }, 700);
+      };
+      setTimeout(window.lrEndIntro, 2600);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ================= OPENING ANIMATION (first visit only) ================= -->
+  <div class="intro-splash" aria-hidden="true" onclick="window.lrEndIntro && window.lrEndIntro()">
+    <div class="intro-splash__box">
+      <svg class="intro-cube" viewBox="20 10 80 84">
+        <defs>
+          <linearGradient id="ilf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6bf0"/><stop offset="1" stop-color="#1f4fd1"/></linearGradient>
+          <linearGradient id="irf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3fae"/><stop offset="1" stop-color="#14318c"/></linearGradient>
+          <linearGradient id="ilf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1aa5ec"/><stop offset="1" stop-color="#0b86d1"/></linearGradient>
+          <linearGradient id="irf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a6fb8"/><stop offset="1" stop-color="#075a99"/></linearGradient>
+        </defs>
+        <g class="intro-cube__lower">
+          <path d="M60 38 96 56 60 74 24 56z" fill="#bfe6fb"/>
+          <path d="M24 56 60 74v16L24 72z" fill="url(#ilf2)"/>
+          <path d="M60 74 96 56v16L60 90z" fill="url(#irf2)"/>
+        </g>
+        <g class="intro-cube__upper">
+          <path d="M60 14 96 32 60 50 24 32z" fill="#eaf6fe" stroke="#5bb8ef" stroke-width="1.2" stroke-linejoin="round"/>
+          <g class="intro-cube__grid" stroke="#8fd0f5" stroke-width="1.1" fill="none">
+            <path pathLength="1" d="M33 27.5 69 45.5"/><path pathLength="1" d="M42 23 78 41"/><path pathLength="1" d="M51 18.5 87 36.5"/>
+            <path pathLength="1" d="M69 18.5 33 36.5"/><path pathLength="1" d="M78 23 42 41"/><path pathLength="1" d="M87 27.5 51 45.5"/>
+          </g>
+          <path d="M24 32 60 50v16L24 48z" fill="url(#ilf)"/>
+          <path d="M60 50 96 32v16L60 66z" fill="url(#irf)"/>
+        </g>
+      </svg>
+      <p class="intro-splash__name">LR Web Studio</p>
+      <p class="intro-splash__tag">Digital Design &amp; Development</p>
+      <div class="intro-splash__bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ================= HEADER / MENU (same on every page) ================= -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" aria-label="LR Web Studio home">
+        <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+        <span class="logo__text">LR Web Studio</span>
+      </a>
+
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="nav">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="work.html">Work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="assistant.html">AI Assistant</a>
+        <a href="contact.html" class="btn btn--small">Free consultation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">Payment</p>
+        <h1>Pay for your website securely</h1>
+        <p>Pay in two simple parts: 50% to start and 50% when your website is ready. Every payment is processed by a secure payment provider, and you get a receipt by email.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="region" role="tablist" aria-label="Choose region">
+          <button class="region__btn is-active" role="tab" aria-selected="true" data-region="inr">India (&#8377;)</button>
+          <button class="region__btn" role="tab" aria-selected="false" data-region="usd">United States ($)</button>
+        </div>
+
+        <p class="pay__setup" id="pay-setup" hidden>
+          Online payment is being set up. Tap any button to contact us and we will send you a secure payment link.
+        </p>
+
+        <div class="grid grid--3 paycards">
+          <article class="paycard">
+            <header class="paycard__head">
+              <h3>Starter plan</h3>
+              <p class="paycard__total">Total <b class="js-money" data-inr="&#8377;10,000" data-usd="$149">&#8377;10,000</b></p>
+            </header>
+            <div class="paycard__row">
+              <div>
+                <p class="paycard__step">Step 1 &middot; Advance (50%)</p>
+                <p class="paycard__when">Pay to start your project</p>
+              </div>
+              <a class="btn btn--block js-pay" href="contact.html" data-pay="starterAdvance" data-usd-amount="74.50">Pay <span class="js-money" data-inr="&#8377;5,000" data-usd="$74.50">&#8377;5,000</span></a>
+            </div>
+            <div class="paycard__row">
+              <div>
+                <p class="paycard__step">Step 2 &middot; Balance (50%)</p>
+                <p class="paycard__when">Pay when your website is ready, before launch</p>
+              </div>
+              <a class="btn btn--ghost btn--block js-pay" href="contact.html" data-pay="starterBalance" data-usd-amount="74.50">Pay <span class="js-money" data-inr="&#8377;5,000" data-usd="$74.50">&#8377;5,000</span></a>
+            </div>
+          </article>
+
+          <article class="paycard paycard--featured">
+            <header class="paycard__head">
+              <h3>Business plan</h3>
+              <p class="paycard__total">Total <b class="js-money" data-inr="&#8377;18,000" data-usd="$249">&#8377;18,000</b></p>
+            </header>
+            <div class="paycard__row">
+              <div>
+                <p class="paycard__step">Step 1 &middot; Advance (50%)</p>
+                <p class="paycard__when">Pay to start your project</p>
+              </div>
+              <a class="btn btn--block js-pay" href="contact.html" data-pay="businessAdvance" data-usd-amount="124.50">Pay <span class="js-money" data-inr="&#8377;9,000" data-usd="$124.50">&#8377;9,000</span></a>
+            </div>
+            <div class="paycard__row">
+              <div>
+                <p class="paycard__step">Step 2 &middot; Balance (50%)</p>
+                <p class="paycard__when">Pay when your website is ready, before launch</p>
+              </div>
+              <a class="btn btn--ghost btn--block js-pay" href="contact.html" data-pay="businessBalance" data-usd-amount="124.50">Pay <span class="js-money" data-inr="&#8377;9,000" data-usd="$124.50">&#8377;9,000</span></a>
+            </div>
+          </article>
+
+          <article class="paycard">
+            <header class="paycard__head">
+              <h3>Premium plan</h3>
+              <p class="paycard__total">Total <b class="js-money" data-inr="&#8377;25,000" data-usd="$349">&#8377;25,000</b></p>
+            </header>
+            <div class="paycard__row">
+              <div>
+                <p class="paycard__step">Step 1 &middot; Advance (50%)</p>
+                <p class="paycard__when">Pay to start your project</p>
+              </div>
+              <a class="btn btn--block js-pay" href="contact.html" data-pay="premiumAdvance" data-usd-amount="174.50">Pay <span class="js-money" data-inr="&#8377;12,500" data-usd="$174.50">&#8377;12,500</span></a>
+            </div>
+            <div class="paycard__row">
+              <div>
+                <p class="paycard__step">Step 2 &middot; Balance (50%)</p>
+                <p class="paycard__when">Pay when your website is ready, before launch</p>
+              </div>
+              <a class="btn btn--ghost btn--block js-pay" href="contact.html" data-pay="premiumBalance" data-usd-amount="174.50">Pay <span class="js-money" data-inr="&#8377;12,500" data-usd="$174.50">&#8377;12,500</span></a>
+            </div>
+          </article>
+        </div>
+
+        <div class="pay__trust">
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <p><b>Secure checkout</b><span>Card and bank details are entered on Razorpay or PayPal, never on this website.</span></p>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>
+            <p><b>Receipt by email</b><span>You get a payment receipt for both the advance and the balance.</span></p>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></svg>
+            <p><b>Easy ways to pay</b><span>India: UPI, cards, net banking. US: debit or credit card, PayPal.</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">How it works</p>
+          <h2>From advance to launch</h2>
+        </div>
+        <ol class="steps">
+          <li><span class="steps__num">01</span><h3>Free consultation</h3><p>We agree on your plan, pages and timeline.</p></li>
+          <li><span class="steps__num">02</span><h3>Pay 50% advance</h3><p>Pay here to confirm your project. Work starts right away.</p></li>
+          <li><span class="steps__num">03</span><h3>Review and approve</h3><p>You see the website and ask for any changes.</p></li>
+          <li><span class="steps__num">04</span><h3>Pay 50% and go live</h3><p>Pay the balance here and your website goes live.</p></li>
+        </ol>
+        <p class="pay__custom">Have a custom quote with extra pages or features? We will send you a personal payment link on WhatsApp or email for the exact amount.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER (same on every page) ================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a href="index.html" class="logo logo--light">
+            <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+            <span class="logo__text">LR Web Studio</span>
+          </a>
+          <p>Fast, mobile-friendly websites for every kind of business in India and the United States.</p>
+        </div>
+        <div>
+          <h4>Pages</h4>
+          <nav class="footer__nav" aria-label="Footer">
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="work.html">Work</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="assistant.html">AI Assistant</a>
+          </nav>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <nav class="footer__nav">
+            <a href="contact.html">Free consultation</a>
+            <a href="pay.html">Make a payment</a>
+            <a class="js-email" href="mailto:lrwebstudioservice@gmail.com">lrwebstudioservice@gmail.com</a>
+            <a class="js-instagram" href="#" target="_blank" rel="noopener">Instagram</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>&copy; <span id="year">2026</span> LR Web Studio. All rights reserved.</p>
+        <p>India &middot; United States</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

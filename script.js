@@ -22,7 +22,21 @@ const SETTINGS = {
 
   // Address of your AI chat backend (Cloudflare Worker).
   // Leave empty "" to use the built-in auto-replies only.
-  aiChatUrl: "https://lr-web-studio-chat.lr-web-studio-chat.workers.dev"
+  aiChatUrl: "https://lr-web-studio-chat.lr-web-studio-chat.workers.dev",
+
+  // ONLINE PAYMENTS (Payment page)
+  // India: paste each Razorpay Payment Page link between the quotes.
+  // US: your PayPal.me name (from paypal.me/YOURNAME), without "paypal.me/".
+  // Leave a link empty "" and that button sends the customer to the contact page instead.
+  payments: {
+    starterAdvance:  "",   // Rs 5,000
+    starterBalance:  "",   // Rs 5,000
+    businessAdvance: "",   // Rs 9,000
+    businessBalance: "",   // Rs 9,000
+    premiumAdvance:  "",   // Rs 12,500
+    premiumBalance:  "",   // Rs 12,500
+    paypalName:      ""
+  }
 };
 
 /* =========================================================
@@ -110,6 +124,41 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch (e) { /* keep India prices */ }
   }
 
+  /* ---------- Payment page ---------- */
+  const payButtons = document.querySelectorAll(".js-pay");
+  if (payButtons.length) {
+    const pay = SETTINGS.payments || {};
+    function updatePay(region) {
+      document.querySelectorAll(".js-money").forEach(function (el) { el.textContent = el.dataset[region]; });
+      let missing = false;
+      payButtons.forEach(function (btn) {
+        const key = btn.dataset.pay;
+        let url = "";
+        if (region === "usd") {
+          if (pay.paypalName) url = "https://www.paypal.com/paypalme/" + encodeURIComponent(pay.paypalName) + "/" + btn.dataset.usdAmount + "USD";
+        } else {
+          url = pay[key] || "";
+        }
+        if (url) {
+          btn.href = url;
+          btn.target = "_blank";
+          btn.rel = "noopener";
+        } else {
+          missing = true;
+          btn.href = "contact.html?plan=" + encodeURIComponent(key.replace(/(Advance|Balance)$/, "")) + "&pay=" + key;
+          btn.removeAttribute("target");
+        }
+      });
+      const note = $("pay-setup");
+      if (note) note.hidden = !missing;
+    }
+    regionButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () { updatePay(btn.dataset.region); });
+    });
+    const active = document.querySelector(".region__btn.is-active");
+    updatePay(active ? active.dataset.region : "inr");
+  }
+
   /* ---------- Contact form (contact page only) ---------- */
   const form = $("contact-form");
   if (!form) return;
@@ -120,8 +169,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // If they clicked "Get started" on a plan, mention that plan in the message box
   const plan = new URLSearchParams(location.search).get("plan");
+  const payFor = new URLSearchParams(location.search).get("pay") || "";
   if (plan && /^[A-Za-z ]{1,20}$/.test(plan)) {
-    $("message").value = "I'm interested in the " + plan + " plan.";
+    const name = plan.charAt(0).toUpperCase() + plan.slice(1);
+    $("message").value = /Balance$/.test(payFor)
+      ? "I'd like to pay the 50% balance for my " + name + " plan website. Please send me a payment link."
+      : /Advance$/.test(payFor)
+        ? "I'd like to pay the 50% advance for the " + name + " plan. Please send me a payment link."
+        : "I'm interested in the " + name + " plan.";
   }
 
   function showUnlocked() {
@@ -235,7 +290,8 @@ document.addEventListener("DOMContentLoaded", function () {
     { keys: ["how long", "how many days", "time", "long", "days", "take", "deliver", "when", "fast", "quick", "deadline"],
       reply: "Most websites are ready in 7 to 14 days. It depends on the plan and how quickly you can send your logo, photos and text." },
     { keys: ["pay", "payment", "upi", "paypal", "advance", "bank", "transfer", "installment"],
-      reply: "You pay 50% to start and 50% when the website is ready, before it goes live. India: UPI or bank transfer. US: PayPal or bank transfer." },
+      reply: "You pay securely on our Payment page in two parts: 50% to start and 50% when the website is ready, before it goes live. India: UPI, cards or net banking. US: card or PayPal. You get a receipt by email.",
+      buttons: [["Go to payment page", "pay.html"]] },
     { keys: ["domain", "hosting", "host", "server", ".com", ".in"],
       reply: "Domain name and hosting are billed separately at cost. I help you choose and set them up, and they are registered in your name, so you own them." },
     { keys: ["service", "offer", "what do you do", "provide", "build", "make"],
