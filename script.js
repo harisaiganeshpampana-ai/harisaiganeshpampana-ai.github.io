@@ -112,6 +112,7 @@ document.addEventListener("DOMContentLoaded", function () {
       price.querySelector(".plan__cur").textContent = region === "usd" ? "$" : "\u20B9";
       price.querySelector(".plan__amount").textContent = price.dataset[region];
     });
+    document.querySelectorAll(".js-money").forEach(function (el) { el.textContent = el.dataset[region]; });
   }
   if (regionButtons.length) {
     regionButtons.forEach(function (btn) {

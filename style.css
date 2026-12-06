@@ -1076,3 +1076,10 @@ a.fab { text-decoration: none; }
   .paycards.grid--3 { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
   .paycards.grid--3 > :last-child:nth-child(odd) { grid-column: auto; }
 }
+
+/* Plan cards: advance amount and payment link */
+.plan__note { margin-bottom: 6px; }
+.plan__split { margin: 0 0 24px; font-size: .88rem; color: var(--muted); }
+.plan__split b { color: var(--accent); }
+.plan__pay { display: block; margin-top: 12px; text-align: center; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.plan__pay:hover { text-decoration: underline; }
