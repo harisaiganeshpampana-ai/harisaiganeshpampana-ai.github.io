@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | LR Web Studio</title>
+  <meta name="description" content="Book a free website consultation with LR Web Studio. Clients in India and the US.">
+  <meta name="theme-color" content="#0f172a">
+  <meta property="og:title" content="Contact | LR Web Studio">
+  <meta property="og:description" content="Book a free website consultation with LR Web Studio. Clients in India and the US.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Opening animation: shown only the first time someone visits -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        if (localStorage.getItem("lr_intro_seen") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        localStorage.setItem("lr_intro_seen", "yes");
+      } catch (e) { return; }
+      d.classList.add("intro");
+      window.lrEndIntro = function () {
+        if (!d.classList.contains("intro") || d.classList.contains("intro-out")) return;
+        d.classList.add("intro-out");
+        setTimeout(function () { d.classList.remove("intro", "intro-out"); }, 700);
+      };
+      setTimeout(window.lrEndIntro, 2600);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ================= OPENING ANIMATION (first visit only) ================= -->
+  <div class="intro-splash" aria-hidden="true" onclick="window.lrEndIntro && window.lrEndIntro()">
+    <div class="intro-splash__box">
+      <svg class="intro-cube" viewBox="20 10 80 84">
+        <defs>
+          <linearGradient id="ilf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6bf0"/><stop offset="1" stop-color="#1f4fd1"/></linearGradient>
+          <linearGradient id="irf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3fae"/><stop offset="1" stop-color="#14318c"/></linearGradient>
+          <linearGradient id="ilf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1aa5ec"/><stop offset="1" stop-color="#0b86d1"/></linearGradient>
+          <linearGradient id="irf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a6fb8"/><stop offset="1" stop-color="#075a99"/></linearGradient>
+        </defs>
+        <g class="intro-cube__lower">
+          <path d="M60 38 96 56 60 74 24 56z" fill="#bfe6fb"/>
+          <path d="M24 56 60 74v16L24 72z" fill="url(#ilf2)"/>
+          <path d="M60 74 96 56v16L60 90z" fill="url(#irf2)"/>
+        </g>
+        <g class="intro-cube__upper">
+          <path d="M60 14 96 32 60 50 24 32z" fill="#eaf6fe" stroke="#5bb8ef" stroke-width="1.2" stroke-linejoin="round"/>
+          <g class="intro-cube__grid" stroke="#8fd0f5" stroke-width="1.1" fill="none">
+            <path pathLength="1" d="M33 27.5 69 45.5"/><path pathLength="1" d="M42 23 78 41"/><path pathLength="1" d="M51 18.5 87 36.5"/>
+            <path pathLength="1" d="M69 18.5 33 36.5"/><path pathLength="1" d="M78 23 42 41"/><path pathLength="1" d="M87 27.5 51 45.5"/>
+          </g>
+          <path d="M24 32 60 50v16L24 48z" fill="url(#ilf)"/>
+          <path d="M60 50 96 32v16L60 66z" fill="url(#irf)"/>
+        </g>
+      </svg>
+      <p class="intro-splash__name">LR Web Studio</p>
+      <p class="intro-splash__tag">Digital Design &amp; Development</p>
+      <div class="intro-splash__bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ================= HEADER / MENU (same on every page) ================= -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" aria-label="LR Web Studio home">
+        <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+        <span class="logo__text">LR Web Studio</span>
+      </a>
+
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="nav">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="work.html">Work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="contact.html" class="btn btn--small" aria-current="page">Free consultation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="section">
+      <div class="container contact">
+        <div class="contact__info">
+          <p class="eyebrow">Contact</p>
+          <h1>Book your free consultation</h1>
+          <p>
+            Fill in the short form and I will get back to you. After you submit,
+            you can also chat on WhatsApp or call me directly. The consultation
+            is completely free. You only pay when you decide to build your website.
+          </p>
+
+          <ul class="contact__points">
+            <li>Reply within 24 hours</li>
+            <li>No obligation to buy</li>
+            <li>Clients in India and the US</li>
+          </ul>
+
+          <a class="contact__email js-email" href="mailto:lrwebstudioservice@gmail.com">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <span>lrwebstudioservice@gmail.com</span>
+          </a>
+
+          <a class="social js-instagram" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="fill"/></svg>
+            Follow on Instagram
+          </a>
+        </div>
+
+        <div class="contact__box">
+          <!-- STEP 1: the form -->
+          <form class="form" id="contact-form" novalidate>
+            <div class="form__row">
+              <label for="name">Your name</label>
+              <input id="name" name="name" type="text" autocomplete="name" required>
+            </div>
+            <div class="form__row">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+            <div class="form__row">
+              <label for="phone">Phone / WhatsApp</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+            </div>
+            <div class="form__row form__row--split">
+              <div>
+                <label for="business">Business type</label>
+                <input id="business" name="business" type="text" placeholder="e.g. Restaurant">
+              </div>
+              <div>
+                <label for="country">Country</label>
+                <select id="country" name="country">
+                  <option>India</option>
+                  <option>United States</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form__row">
+              <label for="message">What do you need?</label>
+              <textarea id="message" name="message" rows="4"></textarea>
+            </div>
+            <!-- Hidden trap field: real people never fill this, spam bots do -->
+            <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+
+            <button type="submit" class="btn btn--block" id="submit-btn">Request free consultation</button>
+            <p class="form__status" id="form-status" role="status"></p>
+          </form>
+
+          <!-- STEP 2: shown only after the form is sent -->
+          <div class="unlocked" id="unlocked" hidden>
+            <svg class="unlocked__check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6"/></svg>
+            <h3>Thank you, your request is in.</h3>
+            <p>I will reply soon. If you prefer to talk now, chat or call for free:</p>
+            <div class="unlocked__actions">
+              <a class="btn btn--whatsapp btn--block js-whatsapp" href="#" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-4.9A9 9 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.3-2.3l.9-1-1-2z"/></svg>
+                Chat on WhatsApp
+              </a>
+              <a class="btn btn--ghost btn--block js-call" href="#">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
+                Call now
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER (same on every page) ================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a href="index.html" class="logo logo--light">
+            <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+            <span class="logo__text">LR Web Studio</span>
+          </a>
+          <p>Fast, mobile-friendly websites for every kind of business in India and the United States.</p>
+        </div>
+        <div>
+          <h4>Pages</h4>
+          <nav class="footer__nav" aria-label="Footer">
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="work.html">Work</a>
+            <a href="pricing.html">Pricing</a>
+          </nav>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <nav class="footer__nav">
+            <a href="contact.html">Free consultation</a>
+            <a class="js-email" href="mailto:lrwebstudioservice@gmail.com">lrwebstudioservice@gmail.com</a>
+            <a class="js-instagram" href="#" target="_blank" rel="noopener">Instagram</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>&copy; <span id="year">2026</span> LR Web Studio. All rights reserved.</p>
+        <p>India &middot; United States</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

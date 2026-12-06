@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing | LR Web Studio</title>
+  <meta name="description" content="Website packages for every business: Starter, Business and Premium. Prices in Indian rupees and US dollars.">
+  <meta name="theme-color" content="#0f172a">
+  <meta property="og:title" content="Pricing | LR Web Studio">
+  <meta property="og:description" content="Website packages for every business: Starter, Business and Premium. Prices in Indian rupees and US dollars.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Opening animation: shown only the first time someone visits -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        if (localStorage.getItem("lr_intro_seen") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        localStorage.setItem("lr_intro_seen", "yes");
+      } catch (e) { return; }
+      d.classList.add("intro");
+      window.lrEndIntro = function () {
+        if (!d.classList.contains("intro") || d.classList.contains("intro-out")) return;
+        d.classList.add("intro-out");
+        setTimeout(function () { d.classList.remove("intro", "intro-out"); }, 700);
+      };
+      setTimeout(window.lrEndIntro, 2600);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ================= OPENING ANIMATION (first visit only) ================= -->
+  <div class="intro-splash" aria-hidden="true" onclick="window.lrEndIntro && window.lrEndIntro()">
+    <div class="intro-splash__box">
+      <svg class="intro-cube" viewBox="20 10 80 84">
+        <defs>
+          <linearGradient id="ilf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6bf0"/><stop offset="1" stop-color="#1f4fd1"/></linearGradient>
+          <linearGradient id="irf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3fae"/><stop offset="1" stop-color="#14318c"/></linearGradient>
+          <linearGradient id="ilf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1aa5ec"/><stop offset="1" stop-color="#0b86d1"/></linearGradient>
+          <linearGradient id="irf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a6fb8"/><stop offset="1" stop-color="#075a99"/></linearGradient>
+        </defs>
+        <g class="intro-cube__lower">
+          <path d="M60 38 96 56 60 74 24 56z" fill="#bfe6fb"/>
+          <path d="M24 56 60 74v16L24 72z" fill="url(#ilf2)"/>
+          <path d="M60 74 96 56v16L60 90z" fill="url(#irf2)"/>
+        </g>
+        <g class="intro-cube__upper">
+          <path d="M60 14 96 32 60 50 24 32z" fill="#eaf6fe" stroke="#5bb8ef" stroke-width="1.2" stroke-linejoin="round"/>
+          <g class="intro-cube__grid" stroke="#8fd0f5" stroke-width="1.1" fill="none">
+            <path pathLength="1" d="M33 27.5 69 45.5"/><path pathLength="1" d="M42 23 78 41"/><path pathLength="1" d="M51 18.5 87 36.5"/>
+            <path pathLength="1" d="M69 18.5 33 36.5"/><path pathLength="1" d="M78 23 42 41"/><path pathLength="1" d="M87 27.5 51 45.5"/>
+          </g>
+          <path d="M24 32 60 50v16L24 48z" fill="url(#ilf)"/>
+          <path d="M60 50 96 32v16L60 66z" fill="url(#irf)"/>
+        </g>
+      </svg>
+      <p class="intro-splash__name">LR Web Studio</p>
+      <p class="intro-splash__tag">Digital Design &amp; Development</p>
+      <div class="intro-splash__bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ================= HEADER / MENU (same on every page) ================= -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" aria-label="LR Web Studio home">
+        <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+        <span class="logo__text">LR Web Studio</span>
+      </a>
+
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="nav">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="work.html">Work</a>
+        <a href="pricing.html" aria-current="page">Pricing</a>
+        <a href="contact.html" class="btn btn--small">Free consultation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">Pricing</p>
+        <h1>Clear, one-time pricing</h1>
+        <p>No hidden fees. Choose your region to see prices in your currency.</p>
+      </div>
+    </section>
+
+    <!-- To change a price: edit the numbers in data-inr="..." and data-usd="..." AND the number before </span></p> -->
+    <section class="section">
+      <div class="container">
+        <div class="region" role="tablist" aria-label="Choose region">
+          <button class="region__btn is-active" role="tab" aria-selected="true" data-region="inr">India (&#8377;)</button>
+          <button class="region__btn" role="tab" aria-selected="false" data-region="usd">United States ($)</button>
+        </div>
+
+        <div class="grid grid--3 pricing">
+          <article class="plan">
+            <h3>Starter</h3>
+            <p class="plan__desc">For a new business that needs a simple, professional presence.</p>
+            <p class="plan__price" data-inr="10,000" data-usd="299"><span class="plan__cur">&#8377;</span><span class="plan__amount">10,000</span></p>
+            <p class="plan__note">One-time payment</p>
+            <ul class="plan__list">
+              <li>2 pages</li>
+              <li>Mobile-friendly design</li>
+              <li>WhatsApp &amp; call buttons</li>
+              <li>Contact form</li>
+              <li>Basic Google setup</li>
+            </ul>
+            <a href="contact.html?plan=Starter" class="btn btn--ghost btn--block">Get started</a>
+          </article>
+
+          <article class="plan plan--featured">
+            <p class="plan__badge">Most popular</p>
+            <h3>Business</h3>
+            <p class="plan__desc">For established businesses that want to show all their services.</p>
+            <p class="plan__price" data-inr="18,000" data-usd="499"><span class="plan__cur">&#8377;</span><span class="plan__amount">18,000</span></p>
+            <p class="plan__note">One-time payment</p>
+            <ul class="plan__list">
+              <li>5 pages</li>
+              <li>Everything in Starter</li>
+              <li>Services &amp; gallery pages</li>
+              <li>Google Maps location</li>
+              <li>On-page SEO</li>
+            </ul>
+            <a href="contact.html?plan=Business" class="btn btn--block">Get started</a>
+          </article>
+
+          <article class="plan">
+            <h3>Premium</h3>
+            <p class="plan__desc">For growing businesses that need a complete, custom website.</p>
+            <p class="plan__price" data-inr="25,000" data-usd="799"><span class="plan__cur">&#8377;</span><span class="plan__amount">25,000</span></p>
+            <p class="plan__note">One-time payment</p>
+            <ul class="plan__list">
+              <li>Unlimited pages</li>
+              <li>Everything in Business</li>
+              <li>Custom design</li>
+              <li>Product or menu catalogue</li>
+              <li>Priority support</li>
+            </ul>
+            <a href="contact.html?plan=Premium" class="btn btn--ghost btn--block">Get started</a>
+          </article>
+        </div>
+
+        <p class="pricing__foot">Domain name and hosting are billed separately at cost. Not sure which plan fits? <a href="contact.html">Book a free consultation</a>.</p>
+      </div>
+    </section>
+
+    <section class="section section--alt">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">Questions</p>
+          <h2>Frequently asked questions</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>How long does it take to build my website?</summary>
+            <p>Most websites are ready in 7 to 14 days, depending on the plan and how quickly you send your content (logo, photos, text).</p>
+          </details>
+          <details>
+            <summary>How do I pay?</summary>
+            <p>50% to start and 50% when the website is ready, before it goes live. India: UPI or bank transfer. US: PayPal or bank transfer.</p>
+          </details>
+          <details>
+            <summary>Are domain and hosting included?</summary>
+            <p>Domain name and hosting are billed separately at cost. I help you choose and set them up, so you own them in your name.</p>
+          </details>
+          <details>
+            <summary>Can I ask for changes?</summary>
+            <p>Yes. You review the design before development starts and can request changes. After launch, small updates are quick and simple.</p>
+          </details>
+          <details>
+            <summary>I don't have content or photos. Can you help?</summary>
+            <p>Yes. I can write simple, clear text for your pages and suggest good free photos for your business.</p>
+          </details>
+          <details>
+            <summary>Is the consultation really free?</summary>
+            <p>Yes. The consultation call or WhatsApp chat is free with no obligation. You only pay when you decide to build your website.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CALL TO ACTION ================= -->
+    <section class="cta">
+      <div class="container cta__inner">
+        <div>
+          <h2>Ready to get your business online?</h2>
+          <p>Tell me about your business in a free consultation. No obligation. You only pay when you decide to build.</p>
+        </div>
+        <a href="contact.html" class="btn">Book a free consultation</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER (same on every page) ================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a href="index.html" class="logo logo--light">
+            <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+            <span class="logo__text">LR Web Studio</span>
+          </a>
+          <p>Fast, mobile-friendly websites for every kind of business in India and the United States.</p>
+        </div>
+        <div>
+          <h4>Pages</h4>
+          <nav class="footer__nav" aria-label="Footer">
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="work.html">Work</a>
+            <a href="pricing.html">Pricing</a>
+          </nav>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <nav class="footer__nav">
+            <a href="contact.html">Free consultation</a>
+            <a class="js-email" href="mailto:lrwebstudioservice@gmail.com">lrwebstudioservice@gmail.com</a>
+            <a class="js-instagram" href="#" target="_blank" rel="noopener">Instagram</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>&copy; <span id="year">2026</span> LR Web Studio. All rights reserved.</p>
+        <p>India &middot; United States</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+/* =========================================================
+   LR Web Studio - YOUR SETTINGS
+   Change ONLY the values inside the quotes below.
+   ========================================================= */
+const SETTINGS = {
+  // The email where contact-form messages will arrive
+  email: "lrwebstudioservice@gmail.com",
+
+  // WhatsApp and phone number: country code + number, digits only (91 = India)
+  whatsapp: "919346825634",
+  phone: "+919346825634",
+
+  // Your Instagram username, without the @
+  instagram: "YOUR_INSTAGRAM",
+
+  // The first message that appears when someone opens WhatsApp chat
+  whatsappMessage: "Hi LR Web Studio, I just filled the form on your website. I'd like a free consultation.",
+
+  // true  = visitors must fill the contact form before the floating WhatsApp button opens chat
+  // false = the floating WhatsApp button opens chat straight away
+  whatsappAfterForm: true
+};
+
+/* =========================================================
+   You do not need to change anything below this line.
+   ========================================================= */
+
+
+document.addEventListener("DOMContentLoaded", function () {
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- Contact links (on every page that has them) ---------- */
+  document.querySelectorAll(".js-whatsapp").forEach(function (a) {
+    a.href = "https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(SETTINGS.whatsappMessage);
+  });
+  document.querySelectorAll(".js-call").forEach(function (a) { a.href = "tel:" + SETTINGS.phone; });
+  document.querySelectorAll(".js-email").forEach(function (a) {
+    a.href = "mailto:" + SETTINGS.email;
+    const label = a.querySelector("span") || a;
+    label.textContent = SETTINGS.email;
+  });
+  document.querySelectorAll(".js-instagram").forEach(function (a) {
+    a.href = "https://instagram.com/" + SETTINGS.instagram;
+  });
+
+  /* ---------- Header shadow after scrolling ---------- */
+  const header = document.querySelector(".header");
+  function onScroll() { header.classList.toggle("is-scrolled", window.scrollY > 8); }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Gentle fade-in for sections below the screen ---------- */
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          const el = e.target;
+          el.classList.add("is-visible");
+          io.unobserve(el);
+          // remove the animation classes afterwards so hover effects still work
+          setTimeout(function () { el.classList.remove("reveal", "is-visible"); }, 700);
+        }
+      });
+    }, { rootMargin: "0px 0px -40px 0px" });
+    document.querySelectorAll(".section__head, .card, .work, .plan, .steps li, .service-row, .why__list li, .faq details, .cta__inner")
+      .forEach(function (el) {
+        if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add("reveal"); io.observe(el); }
+      });
+  }
+
+  /* ---------- Footer year ---------- */
+  if ($("year")) $("year").textContent = new Date().getFullYear();
+
+  /* ---------- Mobile menu ---------- */
+  const toggle = document.querySelector(".nav-toggle");
+  const nav = $("nav");
+  if (toggle && nav) {
+    toggle.addEventListener("click", function () {
+      const open = nav.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", open);
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+  }
+
+  /* ---------- Price switch: India (₹) / US ($) ---------- */
+  const regionButtons = document.querySelectorAll(".region__btn");
+  function setRegion(region) {
+    regionButtons.forEach(function (btn) {
+      const active = btn.dataset.region === region;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active);
+    });
+    document.querySelectorAll(".plan__price").forEach(function (price) {
+      price.querySelector(".plan__cur").textContent = region === "usd" ? "$" : "\u20B9";
+      price.querySelector(".plan__amount").textContent = price.dataset[region];
+    });
+  }
+  if (regionButtons.length) {
+    regionButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () { setRegion(btn.dataset.region); });
+    });
+    // Visitors outside India see US prices first
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      if (tz && tz !== "Asia/Kolkata" && tz !== "Asia/Calcutta") setRegion("usd");
+    } catch (e) { /* keep India prices */ }
+  }
+
+  /* ---------- Contact form (contact page only) ---------- */
+  const form = $("contact-form");
+  if (!form) return;
+
+  const status = $("form-status");
+  const submitBtn = $("submit-btn");
+  const unlocked = $("unlocked");
+
+  // If they clicked "Get started" on a plan, mention that plan in the message box
+  const plan = new URLSearchParams(location.search).get("plan");
+  if (plan && /^[A-Za-z ]{1,20}$/.test(plan)) {
+    $("message").value = "I'm interested in the " + plan + " plan.";
+  }
+
+  function showUnlocked() {
+    form.hidden = true;
+    unlocked.hidden = false;
+  }
+
+  // Someone who already filled the form before sees the buttons straight away
+  if (localStorage.getItem("lr_form_sent") === "yes") showUnlocked();
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    status.textContent = "";
+    status.classList.remove("is-error");
+
+    // Check required fields
+    let firstBad = null;
+    ["name", "email", "phone"].forEach(function (id) {
+      const input = $(id);
+      const ok = input.value.trim() !== "" && input.checkValidity();
+      input.classList.toggle("is-invalid", !ok);
+      if (!ok && !firstBad) firstBad = input;
+    });
+    if (firstBad) {
+      status.textContent = "Please fill in your name, a valid email and your phone number.";
+      status.classList.add("is-error");
+      firstBad.focus();
+      return;
+    }
+
+    const data = Object.fromEntries(new FormData(form));
+    if (data._honey) return; // spam bot
+    data._subject = "New consultation request - " + data.name;
+    data._template = "table";
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending...";
+
+    fetch("https://formsubmit.co/ajax/" + SETTINGS.email, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(data)
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (result) {
+        if (String(result.success) !== "true" && !/activat/i.test(result.message || "")) {
+          throw new Error(result.message || "Failed");
+        }
+        localStorage.setItem("lr_form_sent", "yes");
+        showUnlocked();
+      })
+      .catch(function () {
+        status.textContent = "Sorry, the message could not be sent. Please check your internet and try again.";
+        status.classList.add("is-error");
+      })
+      .finally(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Request free consultation";
+      });
+  });
+});
+
+/* =========================================================
+   Floating buttons: WhatsApp (left) and Chat assistant (right)
+   ========================================================= */
+document.addEventListener("DOMContentLoaded", function () {
+  const formDone = function () { return localStorage.getItem("lr_form_sent") === "yes"; };
+  const waUrl = "https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(SETTINGS.whatsappMessage);
+
+  function openWhatsApp() {
+    if (SETTINGS.whatsappAfterForm && !formDone()) {
+      location.href = "contact.html?from=whatsapp";
+    } else {
+      window.open(waUrl, "_blank", "noopener");
+    }
+  }
+
+  /* ---------- On the contact page, explain why they landed there ---------- */
+  const status = document.getElementById("form-status");
+  if (status && new URLSearchParams(location.search).get("from") === "whatsapp" && !formDone()) {
+    status.textContent = "Please fill in this short form first. WhatsApp chat opens right after.";
+  }
+
+  /* ---------- WhatsApp button ---------- */
+  const wa = document.createElement("button");
+  wa.className = "fab fab--wa";
+  wa.type = "button";
+  wa.setAttribute("aria-label", "Chat on WhatsApp");
+  wa.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-4.9A9 9 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.3-2.3l.9-1-1-2z"/></svg>' +
+    '<span class="fab__label">WhatsApp</span>';
+  wa.addEventListener("click", openWhatsApp);
+  document.body.appendChild(wa);
+
+  /* ---------- Chat assistant ---------- */
+  const isUS = (function () {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      return tz !== "" && tz !== "Asia/Kolkata" && tz !== "Asia/Calcutta";
+    } catch (e) { return false; }
+  })();
+  const P = isUS
+    ? { s: "$299", b: "$499", p: "$799" }
+    : { s: "\u20B910,000", b: "\u20B918,000", p: "\u20B925,000" };
+
+  // Answers. Each has words to look for, the reply, and optional buttons.
+  const ANSWERS = [
+    { keys: ["price", "pricing", "cost", "charge", "rate", "fee", "how much", "budget", "plan", "package", "rs", "rupee", "dollar", "\u20B9", "$"],
+      reply: "Here are our one-time prices:\n\u2022 Starter: " + P.s + " (2 pages)\n\u2022 Business: " + P.b + " (5 pages)\n\u2022 Premium: " + P.p + " (unlimited pages, custom design)\nDomain and hosting are billed separately at cost.",
+      buttons: [["See full pricing", "pricing.html"], ["Book free consultation", "contact.html"]] },
+    { keys: ["how long", "how many days", "time", "long", "days", "take", "deliver", "when", "fast", "quick", "deadline"],
+      reply: "Most websites are ready in 7 to 14 days. It depends on the plan and how quickly you can send your logo, photos and text." },
+    { keys: ["pay", "payment", "upi", "paypal", "advance", "bank", "transfer", "installment"],
+      reply: "You pay 50% to start and 50% when the website is ready, before it goes live. India: UPI or bank transfer. US: PayPal or bank transfer." },
+    { keys: ["domain", "hosting", "host", "server", ".com", ".in"],
+      reply: "Domain name and hosting are billed separately at cost. I help you choose and set them up, and they are registered in your name, so you own them." },
+    { keys: ["service", "offer", "what do you do", "provide", "build", "make"],
+      reply: "I design and build business websites for any type of business: mobile-friendly design, Google search setup, WhatsApp and enquiry forms, online catalogues, and updates and support.",
+      buttons: [["View services", "services.html"]] },
+    { keys: ["portfolio", "work", "example", "sample", "previous", "project", "demo"],
+      reply: "You can see live websites I have built on the Work page.",
+      buttons: [["View our work", "work.html"]] },
+    { keys: ["shop", "store", "ecommerce", "e-commerce", "product", "catalog", "catalogue", "menu", "sell"],
+      reply: "Yes. I can add a product, service or menu catalogue with photos and prices, and customers can order or enquire on WhatsApp. This is included in the Premium plan." },
+    { keys: ["seo", "google", "search", "rank", "find"],
+      reply: "Every website includes basic Google setup: page titles, descriptions, fast loading and a Google Maps location. The Business plan adds on-page SEO." },
+    { keys: ["change", "update", "edit", "modify", "support", "maintenance", "revision"],
+      reply: "You see the design before development starts and can request changes. After launch, small updates like new text, photos or prices are quick and simple." },
+    { keys: ["mobile app", "android app", "ios app", "app", "application", "play store", "app store"],
+      reply: "My main work is websites, and every site works perfectly on phones. For a mobile app or a custom project, let's discuss it in a free consultation.",
+      buttons: [["Book free consultation", "contact.html"]] },
+    { keys: ["mobile", "phone", "responsive", "android", "iphone"],
+      reply: "Yes, every website is designed for phones first and tested on Android and iPhone." },
+    { keys: ["content", "photo", "image", "text", "logo", "write"],
+      reply: "No problem if you don't have content. I can write clear text for your pages and suggest good free photos for your business." },
+    { keys: ["contact", "call", "talk", "whatsapp", "number", "email", "reach", "consult", "meet", "speak"],
+      reply: "The consultation is free. Fill in the short form on the contact page, and then you can chat on WhatsApp or call directly.",
+      buttons: [["Book free consultation", "contact.html"], ["WhatsApp", "#whatsapp"]] },
+    { keys: ["usa", "america", "united states", "abroad", "outside india", "international"],
+      reply: "Yes, I work with clients in both India and the United States. US prices are shown in dollars on the pricing page.",
+      buttons: [["See pricing", "pricing.html"]] },
+    { keys: ["hi", "hello", "hey", "namaste", "good morning", "good evening", "hii"],
+      reply: "Hello! How can I help you today? You can ask about prices, delivery time, payment or anything else." },
+    { keys: ["thank", "thanks", "ok", "okay", "great", "nice", "cool"],
+      reply: "You're welcome! When you are ready, book a free consultation and I'll get back to you within 24 hours.",
+      buttons: [["Book free consultation", "contact.html"]] }
+  ];
+  const FALLBACK = {
+    reply: "Good question! The best way to get an exact answer is a free consultation. Fill in the short form and I'll reply within 24 hours.",
+    buttons: [["Book free consultation", "contact.html"], ["WhatsApp", "#whatsapp"]]
+  };
+  const QUICK = ["Prices", "How long does it take?", "Payment", "See your work"];
+
+  function findAnswer(text) {
+    const t = " " + text.toLowerCase().replace(/[?!.,]/g, " ") + " ";
+    let best = null, bestScore = 0;
+    ANSWERS.forEach(function (a) {
+      let score = 0;
+      a.keys.forEach(function (k) {
+        const short = k.length <= 3 && /^[a-z]+$/.test(k);
+        if (short ? t.indexOf(" " + k + " ") !== -1 : t.indexOf(k) !== -1) score += k.length > 4 ? 2 : 1;
+      });
+      if (score > bestScore) { bestScore = score; best = a; }
+    });
+    return best || FALLBACK;
+  }
+
+  const chatBtn = document.createElement("button");
+  chatBtn.className = "fab fab--chat";
+  chatBtn.type = "button";
+  chatBtn.setAttribute("aria-label", "Open chat assistant");
+  chatBtn.setAttribute("aria-expanded", "false");
+  chatBtn.innerHTML =
+    '<svg class="fab__open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>' +
+    '<svg class="fab__close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
+    '<span class="fab__label">Ask us</span>';
+
+  const panel = document.createElement("section");
+  panel.className = "chat";
+  panel.setAttribute("aria-label", "Chat assistant");
+  panel.hidden = true;
+  panel.innerHTML =
+    '<header class="chat__head">' +
+      '<span class="chat__avatar"><img src="logo-icon.svg" alt="" width="26" height="27"></span>' +
+      '<div><strong>LR Assistant</strong><small><i></i>Instant answers</small></div>' +
+      '<button type="button" class="chat__x" aria-label="Close chat">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+    '</header>' +
+    '<div class="chat__body" role="log" aria-live="polite"></div>' +
+    '<div class="chat__quick"></div>' +
+    '<form class="chat__form">' +
+      '<input type="text" placeholder="Type your question..." aria-label="Type your question" maxlength="300" autocomplete="off">' +
+      '<button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>' +
+    '</form>';
+
+  document.body.appendChild(panel);
+  document.body.appendChild(chatBtn);
+
+  const body = panel.querySelector(".chat__body");
+  const quick = panel.querySelector(".chat__quick");
+  const chatForm = panel.querySelector(".chat__form");
+  const input = chatForm.querySelector("input");
+  let started = false;
+
+  function addMsg(text, who, buttons) {
+    const m = document.createElement("div");
+    m.className = "chat__msg chat__msg--" + who;
+    m.textContent = text; // safe: never treated as code
+    if (buttons) {
+      const row = document.createElement("div");
+      row.className = "chat__links";
+      buttons.forEach(function (b) {
+        const a = document.createElement("a");
+        a.textContent = b[0];
+        a.href = b[1] === "#whatsapp" ? "#" : b[1];
+        if (b[1] === "#whatsapp") a.addEventListener("click", function (e) { e.preventDefault(); openWhatsApp(); });
+        row.appendChild(a);
+      });
+      m.appendChild(row);
+    }
+    body.appendChild(m);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function botReply(text) {
+    const typing = document.createElement("div");
+    typing.className = "chat__msg chat__msg--bot chat__typing";
+    typing.innerHTML = "<span></span><span></span><span></span>";
+    body.appendChild(typing);
+    body.scrollTop = body.scrollHeight;
+    setTimeout(function () {
+      typing.remove();
+      const a = findAnswer(text);
+      addMsg(a.reply, "bot", a.buttons);
+    }, 650);
+  }
+
+  function ask(text) {
+    text = text.trim();
+    if (!text) return;
+    addMsg(text, "user");
+    botReply(text);
+  }
+
+  QUICK.forEach(function (q) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = q;
+    b.addEventListener("click", function () { ask(q === "See your work" ? "portfolio" : q); });
+    quick.appendChild(b);
+  });
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    chatBtn.classList.toggle("is-open", open);
+    chatBtn.setAttribute("aria-expanded", open);
+    document.body.classList.toggle("chat-open", open);
+    if (open && !started) {
+      started = true;
+      addMsg("Hi! I'm the LR Web Studio assistant. Ask me about prices, delivery time, payment or anything about getting your website.", "bot");
+    }
+    if (open && window.innerWidth > 760) input.focus();
+  }
+
+  chatBtn.addEventListener("click", function () { setOpen(panel.hidden); });
+  panel.querySelector(".chat__x").addEventListener("click", function () { setOpen(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) setOpen(false); });
+  chatForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    ask(input.value);
+    input.value = "";
+  });
+});

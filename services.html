@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services | LR Web Studio</title>
+  <meta name="description" content="Business websites, mobile-friendly design, Google setup, WhatsApp and enquiry forms for any type of business.">
+  <meta name="theme-color" content="#0f172a">
+  <meta property="og:title" content="Services | LR Web Studio">
+  <meta property="og:description" content="Business websites, mobile-friendly design, Google setup, WhatsApp and enquiry forms for any type of business.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Opening animation: shown only the first time someone visits -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        if (localStorage.getItem("lr_intro_seen") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        localStorage.setItem("lr_intro_seen", "yes");
+      } catch (e) { return; }
+      d.classList.add("intro");
+      window.lrEndIntro = function () {
+        if (!d.classList.contains("intro") || d.classList.contains("intro-out")) return;
+        d.classList.add("intro-out");
+        setTimeout(function () { d.classList.remove("intro", "intro-out"); }, 700);
+      };
+      setTimeout(window.lrEndIntro, 2600);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ================= OPENING ANIMATION (first visit only) ================= -->
+  <div class="intro-splash" aria-hidden="true" onclick="window.lrEndIntro && window.lrEndIntro()">
+    <div class="intro-splash__box">
+      <svg class="intro-cube" viewBox="20 10 80 84">
+        <defs>
+          <linearGradient id="ilf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6bf0"/><stop offset="1" stop-color="#1f4fd1"/></linearGradient>
+          <linearGradient id="irf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3fae"/><stop offset="1" stop-color="#14318c"/></linearGradient>
+          <linearGradient id="ilf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1aa5ec"/><stop offset="1" stop-color="#0b86d1"/></linearGradient>
+          <linearGradient id="irf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a6fb8"/><stop offset="1" stop-color="#075a99"/></linearGradient>
+        </defs>
+        <g class="intro-cube__lower">
+          <path d="M60 38 96 56 60 74 24 56z" fill="#bfe6fb"/>
+          <path d="M24 56 60 74v16L24 72z" fill="url(#ilf2)"/>
+          <path d="M60 74 96 56v16L60 90z" fill="url(#irf2)"/>
+        </g>
+        <g class="intro-cube__upper">
+          <path d="M60 14 96 32 60 50 24 32z" fill="#eaf6fe" stroke="#5bb8ef" stroke-width="1.2" stroke-linejoin="round"/>
+          <g class="intro-cube__grid" stroke="#8fd0f5" stroke-width="1.1" fill="none">
+            <path pathLength="1" d="M33 27.5 69 45.5"/><path pathLength="1" d="M42 23 78 41"/><path pathLength="1" d="M51 18.5 87 36.5"/>
+            <path pathLength="1" d="M69 18.5 33 36.5"/><path pathLength="1" d="M78 23 42 41"/><path pathLength="1" d="M87 27.5 51 45.5"/>
+          </g>
+          <path d="M24 32 60 50v16L24 48z" fill="url(#ilf)"/>
+          <path d="M60 50 96 32v16L60 66z" fill="url(#irf)"/>
+        </g>
+      </svg>
+      <p class="intro-splash__name">LR Web Studio</p>
+      <p class="intro-splash__tag">Digital Design &amp; Development</p>
+      <div class="intro-splash__bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ================= HEADER / MENU (same on every page) ================= -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" aria-label="LR Web Studio home">
+        <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+        <span class="logo__text">LR Web Studio</span>
+      </a>
+
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="nav">
+        <a href="index.html">Home</a>
+        <a href="services.html" aria-current="page">Services</a>
+        <a href="work.html">Work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="contact.html" class="btn btn--small">Free consultation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">Services</p>
+        <h1>Websites built to grow your business</h1>
+        <p>One studio for design, development and launch, so you never chase three different people.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="service-row">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8M12 18v3"/></svg>
+          <div>
+            <h3>Business websites</h3>
+            <p>Professional sites that explain what you do, build trust and turn visitors into calls and enquiries.</p>
+            <ul>
+              <li>Home, about, services and contact pages</li>
+              <li>Your logo, colours and photos</li>
+              <li>Clear call-to-action buttons</li>
+            </ul>
+          </div>
+        </div>
+        <div class="service-row">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+          <div>
+            <h3>Mobile-friendly design</h3>
+            <p>Most of your customers use a phone. Every site is designed for small screens first, then desktop.</p>
+            <ul>
+              <li>Tested on Android and iPhone</li>
+              <li>Easy-to-tap buttons and menus</li>
+              <li>Fast loading on mobile data</li>
+            </ul>
+          </div>
+        </div>
+        <div class="service-row">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <div>
+            <h3>Google search setup</h3>
+            <p>Basic SEO, Google Business Profile guidance and fast loading so the right customers can find you.</p>
+            <ul>
+              <li>Page titles and descriptions</li>
+              <li>Google Search Console setup</li>
+              <li>Google Maps location on your site</li>
+            </ul>
+          </div>
+        </div>
+        <div class="service-row">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H8l-5 4z"/></svg>
+          <div>
+            <h3>WhatsApp &amp; enquiry forms</h3>
+            <p>Click-to-call, WhatsApp chat and contact forms that send enquiries straight to your inbox.</p>
+            <ul>
+              <li>WhatsApp chat button</li>
+              <li>Click-to-call on phones</li>
+              <li>Enquiry form delivered to your email</li>
+            </ul>
+          </div>
+        </div>
+        <div class="service-row">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h15l-2 9H8z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6 5 3H2"/></svg>
+          <div>
+            <h3>Online catalogues</h3>
+            <p>Show your products, menu or service list with prices so customers know what to expect.</p>
+            <ul>
+              <li>Product, menu or service listings</li>
+              <li>Photos, prices and descriptions</li>
+              <li>Order or enquire on WhatsApp</li>
+            </ul>
+          </div>
+        </div>
+        <div class="service-row">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-2.5z"/></svg>
+          <div>
+            <h3>Updates &amp; support</h3>
+            <p>Need a new photo, price or offer on your site? Small changes are quick and simple to request.</p>
+            <ul>
+              <li>Text, photo and price updates</li>
+              <li>Help with domain and hosting</li>
+              <li>Advice as your business grows</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">How it works</p>
+          <h2>A simple, four-step process</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="steps__num">01</span>
+            <h3>Free consultation</h3>
+            <p>We talk about your business, your customers and what the website needs to do.</p>
+          </li>
+          <li>
+            <span class="steps__num">02</span>
+            <h3>Design</h3>
+            <p>You see the design first and request changes before any development starts.</p>
+          </li>
+          <li>
+            <span class="steps__num">03</span>
+            <h3>Build</h3>
+            <p>The site is built, tested on phones and computers, and set up for Google.</p>
+          </li>
+          <li>
+            <span class="steps__num">04</span>
+            <h3>Launch</h3>
+            <p>Your website goes live on your domain, and I show you how everything works.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= CALL TO ACTION ================= -->
+    <section class="cta">
+      <div class="container cta__inner">
+        <div>
+          <h2>Ready to get your business online?</h2>
+          <p>Tell me about your business in a free consultation. No obligation. You only pay when you decide to build.</p>
+        </div>
+        <a href="contact.html" class="btn">Book a free consultation</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER (same on every page) ================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a href="index.html" class="logo logo--light">
+            <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+            <span class="logo__text">LR Web Studio</span>
+          </a>
+          <p>Fast, mobile-friendly websites for every kind of business in India and the United States.</p>
+        </div>
+        <div>
+          <h4>Pages</h4>
+          <nav class="footer__nav" aria-label="Footer">
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="work.html">Work</a>
+            <a href="pricing.html">Pricing</a>
+          </nav>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <nav class="footer__nav">
+            <a href="contact.html">Free consultation</a>
+            <a class="js-email" href="mailto:lrwebstudioservice@gmail.com">lrwebstudioservice@gmail.com</a>
+            <a class="js-instagram" href="#" target="_blank" rel="noopener">Instagram</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>&copy; <span id="year">2026</span> LR Web Studio. All rights reserved.</p>
+        <p>India &middot; United States</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
