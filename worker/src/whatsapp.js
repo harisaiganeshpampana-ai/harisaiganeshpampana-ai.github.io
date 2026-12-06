@@ -24,6 +24,11 @@ const WHATSAPP_RULES = `This conversation is happening on WhatsApp, not on the w
 - For the portfolio, share: https://harisaiganeshpampana-ai.github.io/work.html
 - If the customer asks to talk to a person, say the studio team will reply here personally as soon as possible.`;
 
+// Secrets can pick up stray spaces or line breaks when pasted: clean them
+function sec(env, name) {
+  return String(env[name] || "").trim();
+}
+
 function ok(text = "OK") {
   return new Response(text, { status: 200 });
 }
@@ -46,7 +51,7 @@ async function graph(env, path, body) {
   const version = env.GRAPH_VERSION || "v23.0";
   const res = await fetch(`https://graph.facebook.com/${version}/${path}`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${env.WA_TOKEN}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${sec(env, "WA_TOKEN")}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!res.ok) console.error("WhatsApp API error", res.status, await res.text());
@@ -54,7 +59,7 @@ async function graph(env, path, body) {
 }
 
 function sendText(env, to, text) {
-  return graph(env, `${env.WA_PHONE_ID}/messages`, {
+  return graph(env, `${sec(env, "WA_PHONE_ID")}/messages`, {
     messaging_product: "whatsapp",
     to,
     type: "text",
@@ -63,7 +68,7 @@ function sendText(env, to, text) {
 }
 
 function markRead(env, messageId) {
-  return graph(env, `${env.WA_PHONE_ID}/messages`, {
+  return graph(env, `${sec(env, "WA_PHONE_ID")}/messages`, {
     messaging_product: "whatsapp",
     status: "read",
     message_id: messageId,
@@ -78,14 +83,14 @@ export async function handleWhatsApp(request, env, ctx) {
     const mode = url.searchParams.get("hub.mode");
     const token = url.searchParams.get("hub.verify_token");
     const challenge = url.searchParams.get("hub.challenge") || "";
-    if (mode === "subscribe" && env.WA_VERIFY_TOKEN && token === env.WA_VERIFY_TOKEN) return ok(challenge);
+    if (mode === "subscribe" && sec(env, "WA_VERIFY_TOKEN") && token === sec(env, "WA_VERIFY_TOKEN")) return ok(challenge);
     return new Response("Forbidden", { status: 403 });
   }
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
   // 2. A new message (or a delivery update) from Meta
   const raw = await request.text();
-  if (!(await validSignature(request, raw, env.WA_APP_SECRET))) return new Response("Bad signature", { status: 401 });
+  if (!(await validSignature(request, raw, sec(env, "WA_APP_SECRET")))) return new Response("Bad signature", { status: 401 });
 
   let payload;
   try {

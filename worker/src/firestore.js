@@ -46,7 +46,7 @@ export async function saveBooking(env, booking, extra = {}) {
     console.warn("FIREBASE_SA not set: WhatsApp booking not saved to admin portal");
     return false;
   }
-  const sa = JSON.parse(env.FIREBASE_SA);
+  const sa = JSON.parse(String(env.FIREBASE_SA).trim());
   const token = await accessToken(sa);
   const doc = { ...booking, ...extra, status: "booked", uid: "whatsapp:" + (extra.whatsapp || booking.phone || "") };
   const fields = {};
