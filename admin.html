@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin | LR Web Studio</title>
+  <meta name="description" content="LR Web Studio admin portal.">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:title" content="Admin | LR Web Studio">
+  <meta property="og:description" content="LR Web Studio admin portal.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Opening animation: shown only the first time someone visits -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        if (localStorage.getItem("lr_intro_seen") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        localStorage.setItem("lr_intro_seen", "yes");
+      } catch (e) { return; }
+      d.classList.add("intro");
+      window.lrEndIntro = function () {
+        if (!d.classList.contains("intro") || d.classList.contains("intro-out")) return;
+        d.classList.add("intro-out");
+        setTimeout(function () { d.classList.remove("intro", "intro-out"); }, 700);
+      };
+      setTimeout(window.lrEndIntro, 2600);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ================= OPENING ANIMATION (first visit only) ================= -->
+  <div class="intro-splash" aria-hidden="true" onclick="window.lrEndIntro && window.lrEndIntro()">
+    <div class="intro-splash__box">
+      <svg class="intro-cube" viewBox="20 10 80 84">
+        <defs>
+          <linearGradient id="ilf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6bf0"/><stop offset="1" stop-color="#1f4fd1"/></linearGradient>
+          <linearGradient id="irf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3fae"/><stop offset="1" stop-color="#14318c"/></linearGradient>
+          <linearGradient id="ilf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1aa5ec"/><stop offset="1" stop-color="#0b86d1"/></linearGradient>
+          <linearGradient id="irf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a6fb8"/><stop offset="1" stop-color="#075a99"/></linearGradient>
+        </defs>
+        <g class="intro-cube__lower">
+          <path d="M60 38 96 56 60 74 24 56z" fill="#bfe6fb"/>
+          <path d="M24 56 60 74v16L24 72z" fill="url(#ilf2)"/>
+          <path d="M60 74 96 56v16L60 90z" fill="url(#irf2)"/>
+        </g>
+        <g class="intro-cube__upper">
+          <path d="M60 14 96 32 60 50 24 32z" fill="#eaf6fe" stroke="#5bb8ef" stroke-width="1.2" stroke-linejoin="round"/>
+          <g class="intro-cube__grid" stroke="#8fd0f5" stroke-width="1.1" fill="none">
+            <path pathLength="1" d="M33 27.5 69 45.5"/><path pathLength="1" d="M42 23 78 41"/><path pathLength="1" d="M51 18.5 87 36.5"/>
+            <path pathLength="1" d="M69 18.5 33 36.5"/><path pathLength="1" d="M78 23 42 41"/><path pathLength="1" d="M87 27.5 51 45.5"/>
+          </g>
+          <path d="M24 32 60 50v16L24 48z" fill="url(#ilf)"/>
+          <path d="M60 50 96 32v16L60 66z" fill="url(#irf)"/>
+        </g>
+      </svg>
+      <p class="intro-splash__name">LR Web Studio</p>
+      <p class="intro-splash__tag">Digital Design &amp; Development</p>
+      <div class="intro-splash__bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ================= HEADER / MENU (same on every page) ================= -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" aria-label="LR Web Studio home">
+        <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+        <span class="logo__text">LR Web Studio</span>
+      </a>
+
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="nav">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="work.html">Work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="assistant.html">AI Assistant</a>
+        <a href="login.html" class="nav__login js-login-link"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></a>
+        <a href="contact.html" class="btn btn--small">Free consultation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="section admin-page">
+      <div class="container">
+        <div class="admin__gate" id="admin-gate">
+          <img src="logo-icon.svg" width="44" height="46" alt="">
+          <h1>Admin portal</h1>
+          <p id="admin-gate-text">Sign in with the LR Web Studio admin Google account.</p>
+          <button type="button" class="btn-google" id="admin-google">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+            Sign in with Google
+          </button>
+          <button type="button" class="auth__link" id="admin-switch" hidden>Use a different account</button>
+          <p class="form__status" id="admin-status" role="status"></p>
+        </div>
+
+        <div class="admin" id="admin" hidden>
+          <div class="admin__head">
+            <div>
+              <p class="eyebrow">Admin portal</p>
+              <h1>Dashboard</h1>
+              <p class="admin__who" id="admin-who"></p>
+            </div>
+            <div class="admin__head-actions">
+              <button type="button" class="btn btn--ghost btn--small" id="admin-refresh">Refresh</button>
+              <button type="button" class="btn btn--ghost btn--small" id="admin-logout">Log out</button>
+            </div>
+          </div>
+
+          <div class="admin__stats" id="admin-stats"></div>
+
+          <div class="admin__tabs" role="tablist">
+            <button type="button" class="admin__tab is-active" data-tab="bookings" role="tab" aria-selected="true">Bookings</button>
+            <button type="button" class="admin__tab" data-tab="customers" role="tab" aria-selected="false">Customers</button>
+          </div>
+
+          <div id="tab-bookings">
+            <div class="admin__tools">
+              <input type="search" id="admin-search" placeholder="Search name, phone, business, city..." aria-label="Search bookings">
+              <select id="admin-filter" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                <option value="booked">Booked</option>
+                <option value="advance_paid">Advance paid</option>
+                <option value="ready">Website ready</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+            <div class="admin__list" id="admin-bookings"><p class="account__empty">Loading...</p></div>
+          </div>
+
+          <div id="tab-customers" hidden>
+            <div class="admin__list" id="admin-customers"><p class="account__empty">Loading...</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER (same on every page) ================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a href="index.html" class="logo logo--light">
+            <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+            <span class="logo__text">LR Web Studio</span>
+          </a>
+          <p>Fast, mobile-friendly websites for every kind of business in India and the United States.</p>
+        </div>
+        <div>
+          <h4>Pages</h4>
+          <nav class="footer__nav" aria-label="Footer">
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="work.html">Work</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="assistant.html">AI Assistant</a>
+          </nav>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <nav class="footer__nav">
+            <a href="contact.html">Free consultation</a>
+            <a href="pay.html">Make a payment</a>
+            <a class="js-email" href="mailto:lrwebstudioservice@gmail.com">lrwebstudioservice@gmail.com</a>
+            <a class="js-instagram" href="#" target="_blank" rel="noopener">Instagram</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>&copy; <span id="year">2026</span> LR Web Studio. All rights reserved.</p>
+        <p>India &middot; United States</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+  <script type="module" src="auth.js"></script>
+</body>
+</html>

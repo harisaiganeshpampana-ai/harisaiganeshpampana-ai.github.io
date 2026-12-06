@@ -5,6 +5,8 @@
    ========================================================= */
 
 const CFG = (typeof SETTINGS !== "undefined" && SETTINGS.firebase) || {};
+// Google accounts that can open the admin portal (must match the Firestore rules)
+const ADMIN_EMAILS = ["lrwebstudioservice@gmail.com"];
 const enabled = Boolean(CFG.apiKey && CFG.projectId);
 const $ = (id) => document.getElementById(id);
 const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
@@ -90,6 +92,19 @@ async function start() {
     window.lrAuth.ready = true;
     window.dispatchEvent(new CustomEvent("lr-auth-change"));
 
+    if (user) {
+      F.setDoc(
+        F.doc(db, "users", user.uid),
+        {
+          name: user.displayName || "",
+          email: user.email || "",
+          joined: user.metadata.creationTime || "",
+          lastLogin: F.serverTimestamp(),
+        },
+        { merge: true }
+      ).catch(() => {});
+    }
+
     // Header link: "Log in" or "My account"
     document.querySelectorAll(".js-login-link").forEach((a) => {
       a.href = user ? "account.html" : "login.html" + (page !== "index.html" ? "?next=" + page : "");
@@ -97,6 +112,7 @@ async function start() {
       if (page === "account.html" || page === "login.html") a.setAttribute("aria-current", "page");
     });
 
+    if (page === "admin.html") return adminPage(user);
     if (page === "login.html") return loginPage(user);
     if (page === "account.html") return accountPage(user);
     if (page === "assistant.html") return assistantPage(user);
@@ -270,7 +286,277 @@ async function start() {
     }
 
     card.append(title, meta, needs, steps, next);
+    if (b.studio_message) {
+      const msg = document.createElement("div");
+      msg.className = "project__msg";
+      const label = document.createElement("strong");
+      label.textContent = "Message from LR Web Studio";
+      const body = document.createElement("p");
+      body.textContent = b.studio_message;
+      msg.append(label, body);
+      card.appendChild(msg);
+    }
     return card;
+  }
+
+  /* ---------- Admin portal ---------- */
+  let adminWired = false;
+  function adminPage(user) {
+    const gate = $("admin-gate");
+    const panel = $("admin");
+    const status = $("admin-status");
+    if (!adminWired) {
+      adminWired = true;
+      $("admin-google").addEventListener("click", () => googleLogin(status));
+      $("admin-switch").addEventListener("click", async () => {
+        await A.signOut(auth);
+        googleLogin(status);
+      });
+      $("admin-logout").addEventListener("click", async () => {
+        await A.signOut(auth);
+        location.reload();
+      });
+      $("admin-refresh").addEventListener("click", () => loadAdmin());
+      $("admin-search").addEventListener("input", renderBookings);
+      $("admin-filter").addEventListener("change", renderBookings);
+      document.querySelectorAll(".admin__tab").forEach((tab) =>
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".admin__tab").forEach((t) => {
+            t.classList.toggle("is-active", t === tab);
+            t.setAttribute("aria-selected", t === tab);
+          });
+          $("tab-bookings").hidden = tab.dataset.tab !== "bookings";
+          $("tab-customers").hidden = tab.dataset.tab !== "customers";
+        })
+      );
+    }
+
+    const isAdmin = user && ADMIN_EMAILS.includes((user.email || "").toLowerCase());
+    gate.hidden = Boolean(isAdmin);
+    panel.hidden = !isAdmin;
+    $("admin-switch").hidden = !user || isAdmin;
+    $("admin-google").hidden = Boolean(user) && !isAdmin;
+    if (!user) {
+      $("admin-gate-text").textContent = "Sign in with the LR Web Studio admin Google account.";
+      return;
+    }
+    if (!isAdmin) {
+      $("admin-gate-text").textContent = "The account " + (user.email || "") + " does not have admin access.";
+      return;
+    }
+    $("admin-who").textContent = "Signed in as " + user.email;
+    loadAdmin();
+  }
+
+  let ADMIN_BOOKINGS = [];
+  let ADMIN_USERS = [];
+
+  async function loadAdmin() {
+    $("admin-bookings").innerHTML = '<p class="account__empty">Loading...</p>';
+    try {
+      const [bs, us] = await Promise.all([
+        F.getDocs(F.collection(db, "bookings")),
+        F.getDocs(F.collection(db, "users")),
+      ]);
+      ADMIN_BOOKINGS = bs.docs.map((d) => ({ id: d.id, ...d.data() }));
+      ADMIN_BOOKINGS.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      ADMIN_USERS = us.docs.map((d) => ({ id: d.id, ...d.data() }));
+      ADMIN_USERS.sort((a, b) => (b.lastLogin?.seconds || 0) - (a.lastLogin?.seconds || 0));
+      renderStats();
+      renderBookings();
+      renderCustomers();
+    } catch (e) {
+      $("admin-bookings").innerHTML =
+        '<p class="account__empty">Could not load data. Make sure the new database rules are published in Firebase, then press Refresh.</p>';
+    }
+  }
+
+  const STATUS_LABEL = { booked: "Booked", advance_paid: "Advance paid", ready: "Website ready", completed: "Completed" };
+
+  function renderStats() {
+    const count = (st) => ADMIN_BOOKINGS.filter((b) => (b.status || "booked") === st).length;
+    const stats = [
+      ["Total bookings", ADMIN_BOOKINGS.length],
+      ["New (advance due)", count("booked")],
+      ["In progress", count("advance_paid")],
+      ["Ready (balance due)", count("ready")],
+      ["Completed", count("completed")],
+      ["Customers", ADMIN_USERS.length],
+    ];
+    const box = $("admin-stats");
+    box.textContent = "";
+    stats.forEach(([label, n]) => {
+      const d = document.createElement("div");
+      d.className = "admin__stat";
+      const b = document.createElement("b");
+      b.textContent = n;
+      const sp = document.createElement("span");
+      sp.textContent = label;
+      d.append(b, sp);
+      box.appendChild(d);
+    });
+  }
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function renderBookings() {
+    const q = $("admin-search").value.trim().toLowerCase();
+    const f = $("admin-filter").value;
+    const list = ADMIN_BOOKINGS.filter((b) => {
+      if (f && (b.status || "booked") !== f) return false;
+      if (!q) return true;
+      return [b.name, b.phone, b.email, b.account_email, b.business_name, b.business_type, b.location, b.requirements]
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    });
+    const box = $("admin-bookings");
+    box.textContent = "";
+    if (!list.length) {
+      box.appendChild(el("p", "account__empty", ADMIN_BOOKINGS.length ? "No bookings match." : "No bookings yet."));
+      return;
+    }
+    list.forEach((b) => box.appendChild(bookingRow(b)));
+  }
+
+  function bookingRow(b) {
+    const card = el("article", "admin-card");
+    const head = el("div", "admin-card__head");
+    const left = el("div");
+    left.appendChild(el("h3", "", b.name || "No name"));
+    const date = b.createdAt?.seconds ? new Date(b.createdAt.seconds * 1000).toLocaleString() : "";
+    left.appendChild(el("p", "admin-card__date", date));
+    const badge = el("span", "admin-badge admin-badge--" + (b.status || "booked"), STATUS_LABEL[b.status] || "Booked");
+    head.append(left, badge);
+
+    const grid = el("dl", "admin-card__grid");
+    const add = (k, v, href) => {
+      if (!v) return;
+      grid.appendChild(el("dt", "", k));
+      const dd = el("dd");
+      if (href) {
+        const a = el("a", "", v);
+        a.href = href;
+        if (href.startsWith("http")) {
+          a.target = "_blank";
+          a.rel = "noopener";
+        }
+        dd.appendChild(a);
+      } else dd.textContent = v;
+      grid.appendChild(dd);
+    };
+    const digits = String(b.phone || "").replace(/\D/g, "");
+    add("Phone", b.phone, digits ? "tel:+" + digits : "");
+    add("Email", b.email, b.email ? "mailto:" + b.email : "");
+    add("Account", b.account_email, b.account_email && b.account_email !== b.email ? "mailto:" + b.account_email : "");
+    add("Business", b.business_name ? b.business_name + " (" + b.business_type + ")" : b.business_type);
+    add("Needs", b.requirements);
+    add("Location", b.location);
+    add("Best time", b.preferred_time);
+
+    const quick = el("div", "admin-card__quick");
+    if (digits) {
+      const wa = el("a", "btn btn--whatsapp btn--small", "WhatsApp");
+      wa.href = "https://wa.me/" + digits + "?text=" + encodeURIComponent("Hi " + (b.name || "") + ", this is LR Web Studio about your website booking.");
+      wa.target = "_blank";
+      wa.rel = "noopener";
+      const call = el("a", "btn btn--ghost btn--small", "Call");
+      call.href = "tel:+" + digits;
+      quick.append(wa, call);
+    }
+
+    const form = el("div", "admin-card__edit");
+    const sel = el("select");
+    sel.setAttribute("aria-label", "Project status");
+    Object.entries(STATUS_LABEL).forEach(([v, label]) => {
+      const o = el("option", "", label);
+      o.value = v;
+      if ((b.status || "booked") === v) o.selected = true;
+      sel.appendChild(o);
+    });
+    const msg = el("textarea");
+    msg.rows = 2;
+    msg.maxLength = 500;
+    msg.placeholder = "Message to the customer (shows on their My account page)";
+    msg.value = b.studio_message || "";
+    const save = el("button", "btn btn--small", "Save");
+    save.type = "button";
+    const del = el("button", "admin-card__delete", "Delete");
+    del.type = "button";
+    const note = el("span", "admin-card__note");
+
+    save.addEventListener("click", async () => {
+      save.disabled = true;
+      note.textContent = "Saving...";
+      try {
+        await F.updateDoc(F.doc(db, "bookings", b.id), {
+          status: sel.value,
+          studio_message: msg.value.trim(),
+          updatedAt: F.serverTimestamp(),
+        });
+        b.status = sel.value;
+        b.studio_message = msg.value.trim();
+        badge.className = "admin-badge admin-badge--" + b.status;
+        badge.textContent = STATUS_LABEL[b.status];
+        note.textContent = "Saved";
+        renderStats();
+      } catch (e) {
+        note.textContent = "Could not save. Check the database rules.";
+      } finally {
+        save.disabled = false;
+      }
+    });
+
+    del.addEventListener("click", async () => {
+      if (!confirm("Delete the booking from " + (b.name || "this customer") + "? This cannot be undone.")) return;
+      try {
+        await F.deleteDoc(F.doc(db, "bookings", b.id));
+        ADMIN_BOOKINGS = ADMIN_BOOKINGS.filter((x) => x.id !== b.id);
+        renderStats();
+        renderBookings();
+      } catch (e) {
+        note.textContent = "Could not delete.";
+      }
+    });
+
+    const row = el("div", "admin-card__actions");
+    row.append(sel, save, note, del);
+    form.append(msg, row);
+
+    card.append(head, grid, quick, form);
+    return card;
+  }
+
+  function renderCustomers() {
+    const box = $("admin-customers");
+    box.textContent = "";
+    if (!ADMIN_USERS.length) {
+      box.appendChild(el("p", "account__empty", "No customers yet."));
+      return;
+    }
+    const table = el("table", "admin-table");
+    const thead = el("thead");
+    const hr = el("tr");
+    ["Name", "Email", "Joined", "Last login", "Bookings"].forEach((h) => hr.appendChild(el("th", "", h)));
+    thead.appendChild(hr);
+    const tbody = el("tbody");
+    ADMIN_USERS.forEach((u) => {
+      const tr = el("tr");
+      const n = ADMIN_BOOKINGS.filter((b) => b.uid === u.id).length;
+      const joined = u.joined ? new Date(u.joined).toLocaleDateString() : "";
+      const last = u.lastLogin?.seconds ? new Date(u.lastLogin.seconds * 1000).toLocaleString() : "";
+      [u.name || "-", u.email || "-", joined, last, String(n)].forEach((v) => tr.appendChild(el("td", "", v)));
+      tbody.appendChild(tr);
+    });
+    table.append(thead, tbody);
+    const wrap = el("div", "admin-table__wrap");
+    wrap.appendChild(table);
+    box.appendChild(wrap);
   }
 
   /* ---------- AI Assistant page: log in to chat ---------- */
