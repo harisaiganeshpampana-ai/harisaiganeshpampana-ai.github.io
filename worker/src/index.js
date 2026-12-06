@@ -20,9 +20,9 @@ const SYSTEM_PROMPT = `You are the website assistant for LR Web Studio, a web de
 Facts you can use:
 - Services: business websites, mobile-friendly design, Google search setup (basic SEO), WhatsApp and enquiry forms, online catalogues (products, menus, services), updates and support.
 - Pricing (one-time payment):
-  - Starter: Rs 10,000 / $299 - 2 pages, mobile-friendly design, WhatsApp & call buttons, contact form, basic Google setup.
-  - Business: Rs 18,000 / $499 - 5 pages, everything in Starter, services & gallery pages, Google Maps location, on-page SEO.
-  - Premium: Rs 25,000 / $799 - unlimited pages, everything in Business, custom design, product or menu catalogue, priority support.
+  - Starter: Rs 10,000 / $149 - 2 pages, mobile-friendly design, WhatsApp & call buttons, contact form, basic Google setup.
+  - Business: Rs 18,000 / $249 - 5 pages, everything in Starter, services & gallery pages, Google Maps location, on-page SEO.
+  - Premium: Rs 25,000 / $349 - unlimited pages, everything in Business, custom design, product or menu catalogue, priority support.
   - Domain name and hosting are billed separately at cost and registered in the client's name.
 - Delivery: usually 7 to 14 days, depending on the plan and how quickly the client sends logo, photos and text.
 - Payment: 50% to start, 50% when the website is ready, before it goes live. India: UPI or bank transfer. US: PayPal or bank transfer.

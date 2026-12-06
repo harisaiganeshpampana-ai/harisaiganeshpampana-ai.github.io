@@ -224,7 +224,7 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch (e) { return false; }
   })();
   const P = isUS
-    ? { s: "$299", b: "$499", p: "$799" }
+    ? { s: "$149", b: "$249", p: "$349" }
     : { s: "\u20B910,000", b: "\u20B918,000", p: "\u20B925,000" };
 
   // Answers. Each has words to look for, the reply, and optional buttons.
