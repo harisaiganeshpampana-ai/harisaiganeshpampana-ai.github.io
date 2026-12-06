@@ -10,7 +10,7 @@ const ALLOWED_ORIGINS = [
   "http://localhost:5500",
 ];
 
-const MAX_MESSAGES = 12;        // only the most recent turns are sent
+const MAX_MESSAGES = 30;       // a booking chat needs a few more turns        // only the most recent turns are sent
 const MAX_CHARS = 600;          // per message from the visitor
 const RATE_LIMIT = 20;          // messages per visitor...
 const RATE_WINDOW_MS = 10 * 60 * 1000; // ...per 10 minutes
@@ -41,7 +41,63 @@ How to reply:
 - Do not share a phone number. For calls or WhatsApp, point the visitor to the Contact page form.
 - If someone asks for something outside web design (for example a mobile app or a custom software project), say the main work is websites and suggest discussing it in a free consultation.
 - Stay on topic. Politely decline requests unrelated to LR Web Studio or getting a website.
-- When the visitor seems ready, invite them to book a free consultation on the Contact page.`;
+- When the visitor seems ready, offer to book a free consultation for them right here in the chat.
+
+Booking a free consultation in the chat:
+- If the visitor wants to book, collect these details, asking for one or two things at a time in a natural way:
+  1. Full name
+  2. WhatsApp or phone number with country code (for example +91 for India, +1 for the US)
+  3. Business name and type of business (for example a restaurant, clinic or shop)
+  4. What they need: which plan or how many pages, and any features (online menu, catalogue, booking, Google Maps and so on)
+  5. City and country
+  6. Best day and time for the studio to call or WhatsApp them
+  Email address is optional: ask once, and accept "no".
+- Use only what the visitor actually told you. Never guess or fill in details yourself. If something is unclear, ask again.
+- When you have everything, show a short summary and ask the visitor to confirm it is correct.
+- Only after the visitor confirms, call the save_booking tool once. If they later want to change a detail, call it again with the corrected details.
+- After saving, thank them, tell them the studio will contact them on WhatsApp at the time they chose, and that they can also tap the "Send on WhatsApp" button that appears to message the studio straight away.
+- The visitor's details are used only to contact them about their website.`;
+
+const BOOKING_TOOL = {
+  name: "save_booking",
+  description:
+    "Save a confirmed free-consultation booking for LR Web Studio. Call this only after the visitor has given all required details and confirmed the summary is correct.",
+  input_schema: {
+    type: "object",
+    properties: {
+      name: { type: "string", description: "Visitor's full name" },
+      phone: { type: "string", description: "WhatsApp or phone number with country code, e.g. +91 98765 43210" },
+      email: { type: "string", description: "Email address, or empty string if not given" },
+      business_name: { type: "string", description: "Name of the business, or empty string if they have none yet" },
+      business_type: { type: "string", description: "Type of business, e.g. restaurant, clinic, clothing shop" },
+      requirements: { type: "string", description: "Plan or number of pages and features they want, in their own words" },
+      location: { type: "string", description: "City and country" },
+      preferred_time: { type: "string", description: "Best day and time to contact them" },
+    },
+    required: ["name", "phone", "business_type", "requirements", "location", "preferred_time"],
+  },
+};
+
+// Tidy and check what the AI wants to save
+function cleanBooking(input) {
+  if (!input || typeof input !== "object") return null;
+  const field = (k, max = 300) => (typeof input[k] === "string" ? input[k].trim().slice(0, max) : "");
+  const b = {
+    name: field("name", 80),
+    phone: field("phone", 30),
+    email: field("email", 120),
+    business_name: field("business_name", 120),
+    business_type: field("business_type", 120),
+    requirements: field("requirements", 600),
+    location: field("location", 120),
+    preferred_time: field("preferred_time", 120),
+  };
+  const digits = b.phone.replace(/\D/g, "");
+  if (!b.name || digits.length < 7 || digits.length > 15) return null;
+  if (!b.business_type || !b.requirements || !b.location || !b.preferred_time) return null;
+  if (b.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)) b.email = "";
+  return b;
+}
 
 // Best-effort, per-instance rate limit (resets when the Worker restarts)
 const hits = new Map();
@@ -126,13 +182,43 @@ export default {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 
     try {
-      const response = await client.messages.create({
+      const request = {
         model: "claude-haiku-5-5",
         max_tokens: 2048,
         output_config: { effort: "low" },
         system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+        tools: [BOOKING_TOOL],
         messages,
-      });
+      };
+      let response = await client.messages.create(request);
+      let booking = null;
+
+      // The AI wants to save a booking: check it, then let the AI write the confirmation
+      if (response.stop_reason === "tool_use") {
+        const call = response.content.find((b) => b.type === "tool_use" && b.name === "save_booking");
+        booking = call ? cleanBooking(call.input) : null;
+        const result = booking
+          ? "Saved. The booking details are shown to the visitor with a Send on WhatsApp button."
+          : "Not saved: some required details are missing or the phone number is not valid. Ask the visitor for them.";
+        response = await client.messages.create({
+          ...request,
+          messages: [
+            ...messages,
+            { role: "assistant", content: response.content },
+            {
+              role: "user",
+              content: response.content
+                .filter((b) => b.type === "tool_use")
+                .map((b) => ({
+                  type: "tool_result",
+                  tool_use_id: b.id,
+                  content: b.id === (call && call.id) ? result : "Unknown tool.",
+                  ...(b.id === (call && call.id) && booking ? {} : { is_error: true }),
+                })),
+            },
+          ],
+        });
+      }
 
       if (response.stop_reason === "refusal") {
         return json(
@@ -148,6 +234,9 @@ export default {
         .join("")
         .trim();
 
+      if (booking) {
+        return json({ reply: reply || "Thank you, your free consultation is booked.", booking }, 200, origin);
+      }
       return json({ reply: reply || "Sorry, I didn't catch that. Could you ask again?" }, 200, origin);
     } catch (error) {
       if (error instanceof Anthropic.RateLimitError) {

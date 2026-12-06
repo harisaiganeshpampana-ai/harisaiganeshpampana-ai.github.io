@@ -257,7 +257,7 @@ document.addEventListener("DOMContentLoaded", function () {
       reply: "Yes, every website is designed for phones first and tested on Android and iPhone." },
     { keys: ["content", "photo", "image", "text", "logo", "write"],
       reply: "No problem if you don't have content. I can write clear text for your pages and suggest good free photos for your business." },
-    { keys: ["contact", "call", "talk", "whatsapp", "number", "email", "reach", "consult", "meet", "speak"],
+    { keys: ["book", "booking", "contact", "call", "talk", "whatsapp", "number", "email", "reach", "consult", "meet", "speak"],
       reply: "The consultation is free. Fill in the short form on the contact page, and then you can chat on WhatsApp or call directly.",
       buttons: [["Book free consultation", "contact.html"], ["WhatsApp", "#whatsapp"]] },
     { keys: ["usa", "america", "united states", "abroad", "outside india", "international"],
@@ -273,7 +273,6 @@ document.addEventListener("DOMContentLoaded", function () {
     reply: "Good question! The best way to get an exact answer is a free consultation. Fill in the short form and I'll reply within 24 hours.",
     buttons: [["Book free consultation", "contact.html"], ["WhatsApp", "#whatsapp"]]
   };
-  const QUICK = ["Prices", "How long does it take?", "Payment", "See your work"];
 
   function findAnswer(text) {
     const t = " " + text.toLowerCase().replace(/[?!.,]/g, " ") + " ";
@@ -289,6 +288,215 @@ document.addEventListener("DOMContentLoaded", function () {
     return best || FALLBACK;
   }
 
+  /* ---------- A booking made by the AI ---------- */
+  function bookingText(b) {
+    return [
+      "New consultation booking (from LR Web Studio website)",
+      "Name: " + b.name,
+      "Phone: " + b.phone,
+      b.email ? "Email: " + b.email : "",
+      "Business: " + (b.business_name ? b.business_name + " (" + b.business_type + ")" : b.business_type),
+      "Needs: " + b.requirements,
+      "Location: " + b.location,
+      "Best time to contact: " + b.preferred_time
+    ].filter(Boolean).join("\n");
+  }
+
+  // Email the booking to the studio, the same way the contact form does
+  function emailBooking(b) {
+    return fetch("https://formsubmit.co/ajax/" + SETTINGS.email, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        _subject: "New AI booking - " + b.name,
+        _template: "table",
+        source: "AI Assistant",
+        name: b.name,
+        phone: b.phone,
+        email: b.email || "-",
+        business: b.business_name ? b.business_name + " (" + b.business_type + ")" : b.business_type,
+        message: b.requirements,
+        location: b.location,
+        preferred_time: b.preferred_time
+      })
+    }).catch(function () { /* the WhatsApp button still works */ });
+  }
+
+  function bookingCard(b) {
+    const card = document.createElement("div");
+    card.className = "booking";
+    const title = document.createElement("strong");
+    title.className = "booking__title";
+    title.textContent = "Consultation booked";
+    card.appendChild(title);
+
+    const list = document.createElement("dl");
+    [["Name", b.name], ["Phone", b.phone], ["Email", b.email],
+     ["Business", b.business_name ? b.business_name + " (" + b.business_type + ")" : b.business_type],
+     ["Needs", b.requirements], ["Location", b.location], ["Best time", b.preferred_time]]
+      .forEach(function (row) {
+        if (!row[1]) return;
+        const dt = document.createElement("dt"); dt.textContent = row[0];
+        const dd = document.createElement("dd"); dd.textContent = row[1];
+        list.appendChild(dt); list.appendChild(dd);
+      });
+    card.appendChild(list);
+
+    const wa = document.createElement("a");
+    wa.className = "btn btn--whatsapp btn--block";
+    wa.href = "https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(bookingText(b));
+    wa.target = "_blank";
+    wa.rel = "noopener";
+    wa.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-4.9A9 9 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.3-2.3l.9-1-1-2z"/></svg>';
+    wa.appendChild(document.createTextNode("Send on WhatsApp"));
+    card.appendChild(wa);
+
+    const call = document.createElement("a");
+    call.className = "booking__call";
+    call.href = "tel:" + SETTINGS.phone;
+    call.textContent = "Or call us now";
+    card.appendChild(call);
+    return card;
+  }
+
+  function handleBooking(b, body) {
+    // Booking counts as filling the form: WhatsApp chat and calling are now open
+    localStorage.setItem("lr_form_sent", "yes");
+    emailBooking(b);
+    const old = body.querySelector(".booking");
+    if (old) old.remove(); // an updated booking replaces the earlier one
+    body.appendChild(bookingCard(b));
+    body.scrollTop = body.scrollHeight;
+  }
+
+  /* ---------- One chat (used by the floating panel and the AI Assistant page) ---------- */
+  function setupChat(root, opts) {
+    const body = root.querySelector(".chat__body");
+    const quick = root.querySelector(".chat__quick");
+    const chatForm = root.querySelector(".chat__form");
+    const input = chatForm.querySelector("input");
+    const history = []; // conversation sent to the AI (visitor + assistant turns)
+
+    function addMsg(text, who, buttons) {
+      const m = document.createElement("div");
+      m.className = "chat__msg chat__msg--" + who;
+      m.textContent = text; // safe: never treated as code
+      if (buttons) {
+        const row = document.createElement("div");
+        row.className = "chat__links";
+        buttons.forEach(function (b) {
+          const a = document.createElement("a");
+          a.textContent = b[0];
+          if (b[1] === "#whatsapp") {
+            a.href = "#";
+            a.addEventListener("click", function (e) { e.preventDefault(); openWhatsApp(); });
+          } else if (b[1] === "#book") {
+            a.href = "#";
+            a.addEventListener("click", function (e) { e.preventDefault(); ask(b[2]); });
+          } else {
+            a.href = b[1];
+          }
+          row.appendChild(a);
+        });
+        m.appendChild(row);
+      }
+      body.appendChild(m);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function showTyping() {
+      const typing = document.createElement("div");
+      typing.className = "chat__msg chat__msg--bot chat__typing";
+      typing.innerHTML = "<span></span><span></span><span></span>";
+      body.appendChild(typing);
+      body.scrollTop = body.scrollHeight;
+      return typing;
+    }
+
+    // Offline answer from the built-in list
+    function localReply(text) {
+      const a = findAnswer(text);
+      addMsg(a.reply, "bot", a.buttons);
+      history.push({ role: "assistant", content: a.reply });
+    }
+
+    function botReply(text) {
+      history.push({ role: "user", content: text });
+      const typing = showTyping();
+
+      if (!SETTINGS.aiChatUrl) {
+        setTimeout(function () { typing.remove(); localReply(text); }, 650);
+        return;
+      }
+
+      input.disabled = true;
+      fetch(SETTINGS.aiChatUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history.slice(-30) })
+      })
+        .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+        .then(function (r) {
+          typing.remove();
+          if (!r.ok || !r.data.reply) throw new Error(r.data.error || "No reply");
+          const reply = r.data.reply;
+          history.push({ role: "assistant", content: reply });
+          if (r.data.booking) {
+            addMsg(reply, "bot");
+            handleBooking(r.data.booking, body);
+          } else {
+            const offerBooking = !opts.isPage && /consult|book/i.test(reply);
+            addMsg(reply, "bot", offerBooking ? [["Book with AI Assistant", "assistant.html"]] : null);
+          }
+        })
+        .catch(function () {
+          typing.remove();
+          localReply(text); // AI not reachable: use the built-in answers instead
+        })
+        .finally(function () {
+          input.disabled = false;
+          if (window.innerWidth > 760) input.focus();
+        });
+    }
+
+    function ask(text) {
+      text = text.trim();
+      if (!text) return;
+      addMsg(text, "user");
+      botReply(text);
+    }
+
+    opts.quick.forEach(function (q) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = q[0];
+      b.addEventListener("click", function () { ask(q[1]); });
+      quick.appendChild(b);
+    });
+
+    chatForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      ask(input.value);
+      input.value = "";
+    });
+
+    return { addMsg: addMsg, input: input, ask: ask };
+  }
+
+  /* ---------- AI Assistant page: full-size chat, no floating chat button ---------- */
+  const pageChat = document.getElementById("assistant-chat");
+  if (pageChat) {
+    const chat = setupChat(pageChat, {
+      isPage: true,
+      quick: [["Book a consultation", "I want to book a free consultation"], ["Prices", "What are your prices?"],
+              ["How long does it take?", "How long does it take?"], ["See your work", "Can I see websites you have built?"]]
+    });
+    chat.addMsg("Hi! I'm the LR Web Studio assistant. I can answer your questions or book a free consultation for you. What would you like to do?", "bot",
+      [["Book a free consultation", "#book", "I want to book a free consultation"]]);
+    return;
+  }
+
+  /* ---------- Floating chat (every other page) ---------- */
   const chatBtn = document.createElement("button");
   chatBtn.className = "fab fab--chat";
   chatBtn.type = "button";
@@ -307,111 +515,26 @@ document.addEventListener("DOMContentLoaded", function () {
     '<header class="chat__head">' +
       '<span class="chat__avatar"><img src="logo-icon.svg" alt="" width="26" height="27"></span>' +
       '<div><strong>LR Assistant</strong><small><i></i>Instant answers</small></div>' +
+      '<a class="chat__full" href="assistant.html">Full screen</a>' +
       '<button type="button" class="chat__x" aria-label="Close chat">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
     '</header>' +
     '<div class="chat__body" role="log" aria-live="polite"></div>' +
     '<div class="chat__quick"></div>' +
     '<form class="chat__form">' +
-      '<input type="text" placeholder="Type your question..." aria-label="Type your question" maxlength="300" autocomplete="off">' +
+      '<input type="text" placeholder="Type your question..." aria-label="Type your question" maxlength="500" autocomplete="off">' +
       '<button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>' +
     '</form>';
 
   document.body.appendChild(panel);
   document.body.appendChild(chatBtn);
 
-  const body = panel.querySelector(".chat__body");
-  const quick = panel.querySelector(".chat__quick");
-  const chatForm = panel.querySelector(".chat__form");
-  const input = chatForm.querySelector("input");
-  let started = false;
-
-  function addMsg(text, who, buttons) {
-    const m = document.createElement("div");
-    m.className = "chat__msg chat__msg--" + who;
-    m.textContent = text; // safe: never treated as code
-    if (buttons) {
-      const row = document.createElement("div");
-      row.className = "chat__links";
-      buttons.forEach(function (b) {
-        const a = document.createElement("a");
-        a.textContent = b[0];
-        a.href = b[1] === "#whatsapp" ? "#" : b[1];
-        if (b[1] === "#whatsapp") a.addEventListener("click", function (e) { e.preventDefault(); openWhatsApp(); });
-        row.appendChild(a);
-      });
-      m.appendChild(row);
-    }
-    body.appendChild(m);
-    body.scrollTop = body.scrollHeight;
-  }
-
-  const history = []; // conversation sent to the AI (visitor + assistant turns)
-
-  function showTyping() {
-    const typing = document.createElement("div");
-    typing.className = "chat__msg chat__msg--bot chat__typing";
-    typing.innerHTML = "<span></span><span></span><span></span>";
-    body.appendChild(typing);
-    body.scrollTop = body.scrollHeight;
-    return typing;
-  }
-
-  // Offline answer from the built-in list
-  function localReply(text) {
-    const a = findAnswer(text);
-    addMsg(a.reply, "bot", a.buttons);
-    history.push({ role: "assistant", content: a.reply });
-  }
-
-  function botReply(text) {
-    history.push({ role: "user", content: text });
-    const typing = showTyping();
-
-    if (!SETTINGS.aiChatUrl) {
-      setTimeout(function () { typing.remove(); localReply(text); }, 650);
-      return;
-    }
-
-    input.disabled = true;
-    fetch(SETTINGS.aiChatUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: history.slice(-12) })
-    })
-      .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
-      .then(function (r) {
-        typing.remove();
-        if (!r.ok || !r.data.reply) throw new Error(r.data.error || "No reply");
-        const reply = r.data.reply;
-        const wantsContact = /consult|contact page|contact form/i.test(reply);
-        addMsg(reply, "bot", wantsContact ? [["Book free consultation", "contact.html"]] : null);
-        history.push({ role: "assistant", content: reply });
-      })
-      .catch(function () {
-        typing.remove();
-        localReply(text); // AI not reachable: use the built-in answers instead
-      })
-      .finally(function () {
-        input.disabled = false;
-        if (window.innerWidth > 760) input.focus();
-      });
-  }
-
-  function ask(text) {
-    text = text.trim();
-    if (!text) return;
-    addMsg(text, "user");
-    botReply(text);
-  }
-
-  QUICK.forEach(function (q) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = q;
-    b.addEventListener("click", function () { ask(q === "See your work" ? "portfolio" : q); });
-    quick.appendChild(b);
+  const chat = setupChat(panel, {
+    isPage: false,
+    quick: [["Book a consultation", "I want to book a free consultation"], ["Prices", "Prices"],
+            ["How long does it take?", "How long does it take?"], ["Payment", "Payment"], ["See your work", "portfolio"]]
   });
+  let started = false;
 
   function setOpen(open) {
     panel.hidden = !open;
@@ -420,17 +543,12 @@ document.addEventListener("DOMContentLoaded", function () {
     document.body.classList.toggle("chat-open", open);
     if (open && !started) {
       started = true;
-      addMsg("Hi! I'm the LR Web Studio assistant. Ask me about prices, delivery time, payment or anything about getting your website.", "bot");
+      chat.addMsg("Hi! I'm the LR Web Studio assistant. Ask me about prices, delivery time or payment, or I can book a free consultation for you.", "bot");
     }
-    if (open && window.innerWidth > 760) input.focus();
+    if (open && window.innerWidth > 760) chat.input.focus();
   }
 
   chatBtn.addEventListener("click", function () { setOpen(panel.hidden); });
   panel.querySelector(".chat__x").addEventListener("click", function () { setOpen(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) setOpen(false); });
-  chatForm.addEventListener("submit", function (e) {
-    e.preventDefault();
-    ask(input.value);
-    input.value = "";
-  });
 });

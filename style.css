@@ -927,3 +927,61 @@ html.intro-out main, html.intro-out .header { animation: introPage .8s ease-out 
 .contact__email svg { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .contact__email + .social { margin-top: 0; }
 .footer__nav .js-email { word-break: break-all; }
+
+/* =========================================================
+   AI Assistant page + bookings made in the chat
+   ========================================================= */
+.chat__full {
+  margin-left: auto; padding: 5px 10px; border-radius: 8px;
+  color: #b8c4dc; font-size: .78rem; font-weight: 600; text-decoration: none;
+}
+.chat__full:hover { color: #fff; background: rgba(255,255,255,.08); }
+.chat__full + .chat__x { margin-left: 0; }
+
+.assistant-page { background: linear-gradient(180deg, #f3f7ff 0%, #fff 70%); }
+.assistant { display: grid; grid-template-columns: 1fr 1.25fr; gap: 56px; align-items: start; }
+.assistant__info h1 { font-size: clamp(2rem, 4.5vw, 2.75rem); }
+.assistant__steps { list-style: none; counter-reset: s; margin: 28px 0; padding: 0; display: grid; gap: 16px; }
+.assistant__steps li { counter-increment: s; position: relative; padding-left: 48px; }
+.assistant__steps li::before {
+  content: counter(s); position: absolute; left: 0; top: 0;
+  width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+  background: linear-gradient(135deg, #2252d6, #0284c7); color: #fff; font-weight: 700; font-size: .9rem;
+}
+.assistant__steps b { display: block; color: var(--ink); }
+.assistant__steps span { color: var(--muted, #5b6476); font-size: .95rem; }
+.assistant__note { font-size: .9rem; color: var(--muted, #5b6476); border-left: 3px solid #0ea5e9; padding-left: 14px; }
+
+.chat--page {
+  position: static; width: auto; height: min(640px, calc(100vh - 140px)); min-height: 480px;
+  z-index: auto; animation: none;
+  box-shadow: 0 30px 60px -25px rgba(11, 18, 32, .3);
+}
+
+.booking {
+  align-self: stretch; background: #fff; border: 1px solid #cfe9d9; border-top: 4px solid #16a34a;
+  border-radius: 14px; padding: 14px 16px; font-size: .9rem;
+}
+.booking__title { display: block; color: #15803d; margin-bottom: 8px; }
+.booking dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 14px; }
+.booking dt { color: var(--muted, #5b6476); }
+.booking dd { margin: 0; color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+.booking .btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.booking .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.booking__call { display: block; text-align: center; margin-top: 10px; font-weight: 600; font-size: .88rem; }
+
+@media (max-width: 900px) {
+  .assistant { grid-template-columns: 1fr; gap: 32px; }
+  .chat--page { height: 72vh; min-height: 420px; }
+}
+
+/* Menu with six links: keep labels on one line, tighten on mid-size screens */
+.nav a, .logo__text { white-space: nowrap; }
+@media (max-width: 1080px) and (min-width: 761px) {
+  .nav { gap: 2px; }
+  .nav a:not(.btn) { padding-left: 9px; padding-right: 9px; font-size: .9rem; }
+  .nav .btn--small { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 880px) and (min-width: 761px) {
+  .logo__text { display: none; }
+}
