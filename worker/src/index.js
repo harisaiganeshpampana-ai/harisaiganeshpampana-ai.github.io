@@ -126,12 +126,10 @@ export default {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 
     try {
-      const response = await client.beta.messages.create({
-        model: "claude-opus-5-5",
+      const response = await client.messages.create({
+        model: "claude-haiku-5-5",
         max_tokens: 2048,
         output_config: { effort: "low" },
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
         system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
         messages,
       });

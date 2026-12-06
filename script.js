@@ -22,7 +22,7 @@ const SETTINGS = {
 
   // Address of your AI chat backend (Cloudflare Worker).
   // Leave empty "" to use the built-in auto-replies only.
-  aiChatUrl: ""
+  aiChatUrl: "https://lr-web-studio-chat.lr-web-studio-chat.workers.dev"
 };
 
 /* =========================================================
