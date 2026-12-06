@@ -42,12 +42,12 @@ const SETTINGS = {
   // Paste the values from Firebase > Project settings > Your apps > Web app.
   // While apiKey is empty, login stays off and the contact form unlocks WhatsApp as before.
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyCmc9XngUXkm4sXCb3wRZBu_28aMAa-7jY",
+    authDomain: "lr-web-studio.firebaseapp.com",
+    projectId: "lr-web-studio",
+    storageBucket: "lr-web-studio.firebasestorage.app",
+    messagingSenderId: "833843593008",
+    appId: "1:833843593008:web:b5cf82dad8ce82e20a12f5"
   }
 };
 
