@@ -985,3 +985,5 @@ html.intro-out main, html.intro-out .header { animation: introPage .8s ease-out 
 @media (max-width: 880px) and (min-width: 761px) {
   .logo__text { display: none; }
 }
+
+a.fab { text-decoration: none; }

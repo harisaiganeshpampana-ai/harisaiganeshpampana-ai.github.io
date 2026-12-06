@@ -496,59 +496,13 @@ document.addEventListener("DOMContentLoaded", function () {
     return;
   }
 
-  /* ---------- Floating chat (every other page) ---------- */
-  const chatBtn = document.createElement("button");
+  /* ---------- Floating AI button (every other page): opens the AI Assistant page ---------- */
+  const chatBtn = document.createElement("a");
   chatBtn.className = "fab fab--chat";
-  chatBtn.type = "button";
-  chatBtn.setAttribute("aria-label", "Open chat assistant");
-  chatBtn.setAttribute("aria-expanded", "false");
+  chatBtn.href = "assistant.html";
+  chatBtn.setAttribute("aria-label", "Open AI Assistant");
   chatBtn.innerHTML =
     '<svg class="fab__open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>' +
-    '<svg class="fab__close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
-    '<span class="fab__label">Ask us</span>';
-
-  const panel = document.createElement("section");
-  panel.className = "chat";
-  panel.setAttribute("aria-label", "Chat assistant");
-  panel.hidden = true;
-  panel.innerHTML =
-    '<header class="chat__head">' +
-      '<span class="chat__avatar"><img src="logo-icon.svg" alt="" width="26" height="27"></span>' +
-      '<div><strong>LR Assistant</strong><small><i></i>Instant answers</small></div>' +
-      '<a class="chat__full" href="assistant.html">Full screen</a>' +
-      '<button type="button" class="chat__x" aria-label="Close chat">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
-    '</header>' +
-    '<div class="chat__body" role="log" aria-live="polite"></div>' +
-    '<div class="chat__quick"></div>' +
-    '<form class="chat__form">' +
-      '<input type="text" placeholder="Type your question..." aria-label="Type your question" maxlength="500" autocomplete="off">' +
-      '<button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>' +
-    '</form>';
-
-  document.body.appendChild(panel);
+    '<span class="fab__label">AI Assistant</span>';
   document.body.appendChild(chatBtn);
-
-  const chat = setupChat(panel, {
-    isPage: false,
-    quick: [["Book a consultation", "I want to book a free consultation"], ["Prices", "Prices"],
-            ["How long does it take?", "How long does it take?"], ["Payment", "Payment"], ["See your work", "portfolio"]]
-  });
-  let started = false;
-
-  function setOpen(open) {
-    panel.hidden = !open;
-    chatBtn.classList.toggle("is-open", open);
-    chatBtn.setAttribute("aria-expanded", open);
-    document.body.classList.toggle("chat-open", open);
-    if (open && !started) {
-      started = true;
-      chat.addMsg("Hi! I'm the LR Web Studio assistant. Ask me about prices, delivery time or payment, or I can book a free consultation for you.", "bot");
-    }
-    if (open && window.innerWidth > 760) chat.input.focus();
-  }
-
-  chatBtn.addEventListener("click", function () { setOpen(panel.hidden); });
-  panel.querySelector(".chat__x").addEventListener("click", function () { setOpen(false); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) setOpen(false); });
 });
