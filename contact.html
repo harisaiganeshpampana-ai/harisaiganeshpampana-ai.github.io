@@ -83,6 +83,7 @@
         <a href="work.html">Work</a>
         <a href="pricing.html">Pricing</a>
         <a href="assistant.html">AI Assistant</a>
+        <a href="login.html" class="nav__login js-login-link"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></a>
         <a href="contact.html" class="btn btn--small" aria-current="page">Free consultation</a>
       </nav>
     </div>
@@ -161,8 +162,8 @@
           <!-- STEP 2: shown only after the form is sent -->
           <div class="unlocked" id="unlocked" hidden>
             <svg class="unlocked__check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6"/></svg>
-            <h3>Thank you, your request is in.</h3>
-            <p>I will reply soon. If you prefer to talk now, chat or call for free:</p>
+            <h3>Chat or call us for free</h3>
+            <p>WhatsApp chat and calls are open for you. We usually reply within a few hours.</p>
             <div class="unlocked__actions">
               <a class="btn btn--whatsapp btn--block js-whatsapp" href="#" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-4.9A9 9 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.3-2.3l.9-1-1-2z"/></svg>
@@ -219,5 +220,6 @@
   </footer>
 
   <script src="script.js" defer></script>
+  <script type="module" src="auth.js"></script>
 </body>
 </html>

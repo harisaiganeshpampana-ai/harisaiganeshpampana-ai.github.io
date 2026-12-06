@@ -180,6 +180,24 @@ export default {
       return json({ error: "Chat is not configured yet" }, 503, origin);
     }
 
+    // Logged-in visitor: name and email from their account (only used to avoid asking twice)
+    const system = [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }];
+    const profile = body && body.profile;
+    if (profile && typeof profile === "object") {
+      const pname = typeof profile.name === "string" ? profile.name.replace(/[\r\n]/g, " ").trim().slice(0, 80) : "";
+      const pemail = typeof profile.email === "string" ? profile.email.trim().slice(0, 120) : "";
+      if (pname || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pemail)) {
+        system.push({
+          type: "text",
+          text:
+            "The visitor is logged in to their LR Web Studio account" +
+            (pname ? " with the name: " + pname : "") +
+            (pemail ? " and the email: " + pemail : "") +
+            ". When booking, confirm these instead of asking for them again (they can correct them). Still ask for the phone number and the other details.",
+        });
+      }
+    }
+
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 
     try {
@@ -187,7 +205,7 @@ export default {
         model: "claude-haiku-5-5",
         max_tokens: 2048,
         output_config: { effort: "low" },
-        system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+        system,
         tools: [BOOKING_TOOL],
         messages,
       };

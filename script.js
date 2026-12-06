@@ -36,8 +36,25 @@ const SETTINGS = {
     premiumAdvance:  "",   // Rs 12,500
     premiumBalance:  "",   // Rs 12,500
     paypalName:      ""
+  },
+
+  // LOGIN (Google + email) with Firebase.
+  // Paste the values from Firebase > Project settings > Your apps > Web app.
+  // While apiKey is empty, login stays off and the contact form unlocks WhatsApp as before.
+  firebase: {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
   }
 };
+
+// Login helpers used below
+function lrLoginOn() { return Boolean(SETTINGS.firebase && SETTINGS.firebase.apiKey && SETTINGS.firebase.projectId); }
+function lrUser() { return window.lrAuth && window.lrAuth.user; }
+function lrCurrentPage() { return (location.pathname.split("/").pop() || "index.html").toLowerCase(); }
 
 /* =========================================================
    You do not need to change anything below this line.
@@ -186,7 +203,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // Someone who already filled the form before sees the buttons straight away
-  if (localStorage.getItem("lr_form_sent") === "yes") showUnlocked();
+  if (!lrLoginOn() && localStorage.getItem("lr_form_sent") === "yes") showUnlocked();
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -227,7 +244,12 @@ document.addEventListener("DOMContentLoaded", function () {
           throw new Error(result.message || "Failed");
         }
         localStorage.setItem("lr_form_sent", "yes");
-        showUnlocked();
+        if (lrLoginOn() && !lrUser()) {
+          form.reset();
+          status.innerHTML = 'Thank you, your request is in. <a href="login.html?next=contact.html&for=whatsapp">Log in</a> to chat on WhatsApp or call us now.';
+        } else {
+          showUnlocked();
+        }
       })
       .catch(function () {
         status.textContent = "Sorry, the message could not be sent. Please check your internet and try again.";
@@ -248,7 +270,13 @@ document.addEventListener("DOMContentLoaded", function () {
   const waUrl = "https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(SETTINGS.whatsappMessage);
 
   function openWhatsApp() {
-    if (SETTINGS.whatsappAfterForm && !formDone()) {
+    if (lrLoginOn()) {
+      if (!lrUser()) {
+        location.href = "login.html?next=" + lrCurrentPage() + "&for=whatsapp";
+        return;
+      }
+      window.open(waUrl, "_blank", "noopener");
+    } else if (SETTINGS.whatsappAfterForm && !formDone()) {
       location.href = "contact.html?from=whatsapp";
     } else {
       window.open(waUrl, "_blank", "noopener");
@@ -420,6 +448,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Booking counts as filling the form: WhatsApp chat and calling are now open
     localStorage.setItem("lr_form_sent", "yes");
     emailBooking(b);
+    window.dispatchEvent(new CustomEvent("lr-booking", { detail: b }));
     const old = body.querySelector(".booking");
     if (old) old.remove(); // an updated booking replaces the earlier one
     body.appendChild(bookingCard(b));
@@ -491,7 +520,10 @@ document.addEventListener("DOMContentLoaded", function () {
         return fetch(SETTINGS.aiChatUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: history.slice(-30) })
+          body: JSON.stringify({
+            messages: history.slice(-30),
+            profile: lrUser() ? { name: lrUser().name, email: lrUser().email } : undefined
+          })
         }).then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); });
       }
       // If the first try fails (weak internet, busy server), wait a moment and try once more
@@ -519,7 +551,7 @@ document.addEventListener("DOMContentLoaded", function () {
           localReply(text); // AI not reachable: use the built-in answers instead
         })
         .finally(function () {
-          input.disabled = false;
+          input.disabled = Boolean(root.querySelector(".chat__gate"));
           if (window.innerWidth > 760) input.focus();
         });
     }

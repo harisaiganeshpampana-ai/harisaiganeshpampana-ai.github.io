@@ -1083,3 +1083,104 @@ a.fab { text-decoration: none; }
 .plan__split b { color: var(--accent); }
 .plan__pay { display: block; margin-top: 12px; text-align: center; font-size: .9rem; font-weight: 600; text-decoration: none; }
 .plan__pay:hover { text-decoration: underline; }
+
+/* =========================================================
+   Login, My account, chat login gate
+   ========================================================= */
+.nav__login { display: none; align-items: center; gap: 6px; }
+.has-auth .nav__login { display: inline-flex; }
+.nav__login svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+
+.auth-page { background: linear-gradient(180deg, #f3f7ff 0%, #fff 75%); }
+.auth { display: grid; place-items: center; }
+.auth__card {
+  width: 100%; max-width: 440px; padding: 36px 32px; text-align: center;
+  background: #fff; border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: 0 30px 60px -30px rgba(11, 18, 32, .25);
+}
+.auth__logo { display: block; margin: 0 auto 14px; }
+.auth__title { font-size: 1.6rem; margin-bottom: 8px; }
+.auth__lead { color: var(--muted); font-size: .95rem; margin-bottom: 24px; }
+.auth__notice {
+  margin: 0 auto 20px; padding: 10px 14px; max-width: 520px; text-align: center;
+  background: #fff8e6; border: 1px solid #f5dfa3; border-radius: 10px; color: #7a5a00; font-size: .9rem;
+}
+.btn-google {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+  padding: .8em 1em; border: 1px solid #d5dbe5; border-radius: 10px; background: #fff;
+  color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; transition: background .15s, box-shadow .15s;
+}
+.btn-google:hover:not(:disabled) { background: #f7f9fc; box-shadow: 0 2px 8px rgba(11, 18, 32, .08); }
+.btn-google:disabled { opacity: .55; cursor: not-allowed; }
+.btn-google svg { width: 20px; height: 20px; }
+.auth__or { display: flex; align-items: center; gap: 12px; margin: 22px 0 18px; color: var(--muted); font-size: .85rem; }
+.auth__or::before, .auth__or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.auth__tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; margin-bottom: 18px; background: #f1f4f9; border-radius: 10px; }
+.auth__tab { padding: .55em; border: 0; border-radius: 8px; background: none; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+.auth__tab.is-active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(11, 18, 32, .1); }
+.auth__form { text-align: left; }
+.auth__link { display: block; margin: 12px auto 0; padding: 4px; border: 0; background: none; color: var(--accent); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.auth__link[hidden] { display: none; }
+.auth__small { margin: 20px 0 0; font-size: .8rem; color: var(--muted); }
+
+.account-page { background: #f8fafd; min-height: 60vh; }
+.account__head { display: flex; align-items: center; gap: 18px; margin-bottom: 28px; flex-wrap: wrap; }
+.account__head h1 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); margin: 0; }
+.account__head .eyebrow { margin-bottom: 4px; }
+.account__head .btn { margin-left: auto; }
+.account__avatar {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px;
+  background: linear-gradient(135deg, #2252d6, #0ea5e9); color: #fff; font-size: 1.6rem; font-weight: 700;
+}
+.account__email { margin: 4px 0 0; color: var(--muted); }
+.account__actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 40px; }
+.account__action {
+  display: grid; gap: 2px; padding: 18px; border: 1px solid var(--line); border-radius: 14px;
+  background: #fff; color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s;
+}
+.account__action:hover { border-color: var(--accent); transform: translateY(-2px); }
+.account__action svg { width: 26px; height: 26px; margin-bottom: 8px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.account__action span { font-size: .85rem; color: var(--muted); }
+.account__title { font-size: 1.3rem; margin-bottom: 16px; }
+.account__bookings { display: grid; gap: 16px; }
+.account__empty { padding: 28px; text-align: center; background: #fff; border: 1px dashed #cdd6e4; border-radius: 14px; color: var(--muted); }
+.account__empty .btn { margin-top: 6px; }
+.project { padding: 22px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.project h3 { margin: 0 0 4px; }
+.project__meta { margin: 0 0 10px; font-size: .88rem; color: var(--muted); }
+.project__needs { margin: 0 0 18px; }
+.project__steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0; margin: 0 0 18px; counter-reset: p; }
+.project__steps li {
+  counter-increment: p; position: relative; padding-top: 30px; font-size: .82rem; color: var(--muted); text-align: center;
+}
+.project__steps li::before {
+  content: counter(p); position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  background: #e8edf5; color: var(--muted); font-weight: 700; font-size: .75rem;
+}
+.project__steps li.is-done { color: var(--ink); }
+.project__steps li.is-done::before { background: #16a34a; color: #fff; }
+.project__steps li.is-current::before { background: var(--accent); box-shadow: 0 0 0 4px rgba(34, 82, 214, .15); }
+.project__next { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; background: #f3f7ff; border-radius: 12px; }
+.project__next p { margin: 0; flex: 1; min-width: 200px; font-size: .92rem; }
+
+.chat--page { position: relative; }
+.chat__gate {
+  position: absolute; inset: 72px 0 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 28px; text-align: center;
+  background: rgba(246, 249, 254, .94); backdrop-filter: blur(3px);
+}
+.chat__gate h3 { margin: 6px 0 0; font-size: 1.15rem; }
+.chat__gate p { margin: 0 0 8px; max-width: 340px; color: var(--muted); font-size: .92rem; }
+.chat__gate .btn-google { max-width: 300px; }
+.chat__gate-email { font-weight: 600; font-size: .9rem; }
+
+@media (max-width: 860px) {
+  .account__actions { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .nav__login { padding: 12px 0; }
+  .auth__card { padding: 28px 20px; }
+  .project__steps { grid-template-columns: repeat(2, 1fr); row-gap: 14px; }
+}
