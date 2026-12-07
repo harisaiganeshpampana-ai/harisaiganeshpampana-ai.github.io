@@ -1,4 +1,4 @@
-﻿name = "lr-web-studio-chat"
+name = "lr-web-studio-chat"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
@@ -6,10 +6,14 @@ compatibility_flags = ["nodejs_compat"]
 # The Claude API key is NOT stored here.
 # Add it once with:  npx wrangler secret put ANTHROPIC_API_KEY
 
-# WhatsApp chat memory (recent messages per customer)
-[[kv_namespaces]]
-binding = "WA_CHATS"
-id = "735d323368a943539c715ccc148eeaee"
+# WhatsApp chat memory: one Durable Object per customer (always up to date)
+[[durable_objects.bindings]]
+name = "CHATS"
+class_name = "ChatStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ChatStore"]
 
 [vars]
 # Meta Graph API version used for WhatsApp

@@ -6,9 +6,10 @@
 //   WA_APP_SECRET    - Meta app secret (to check that messages really come from Meta)
 //   WA_VERIFY_TOKEN  - any long random text, also typed into Meta's webhook settings
 //   FIREBASE_SA      - Firebase service account JSON (to save bookings for the admin portal)
-// Storage: KV namespace "WA_CHATS" keeps recent messages per customer.
+// Storage: Durable Object "ChatStore" (binding CHATS) keeps recent messages per customer.
 
 import Anthropic from "@anthropic-ai/sdk";
+import { DurableObject } from "cloudflare:workers";
 import { askClaude, baseSystem } from "./index.js";
 import { saveBooking } from "./firestore.js";
 
@@ -141,17 +142,44 @@ export async function handleWhatsApp(request, env, ctx) {
   }
 
   // Answer after replying 200 to Meta, so Meta does not retry
-  if (incoming.length) ctx.waitUntil(Promise.all(incoming.map((x) => replyTo(env, x.m, x.name))));
+  if (incoming.length && env.CHATS) {
+    ctx.waitUntil(
+      Promise.all(
+        incoming.map((x) =>
+          env.CHATS.get(env.CHATS.idFromName(String(x.m.from))).handle(x.m, x.name).catch((e) => console.error("ChatStore error", e))
+        )
+      )
+    );
+  }
   return ok();
 }
 
-async function replyTo(env, m, profileName) {
+// One Durable Object per customer: always-current chat memory, and messages from
+// the same customer are answered strictly one after another (no mixed-up replies).
+export class ChatStore extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.queue = Promise.resolve();
+  }
+
+  handle(m, profileName) {
+    const run = this.queue.then(() => replyTo(this.env, this.ctx.storage, m, profileName));
+    this.queue = run.catch(() => {});
+    return run;
+  }
+
+  // Forget the conversation after 7 days of silence
+  async alarm() {
+    await this.ctx.storage.deleteAll();
+  }
+}
+
+async function replyTo(env, storage, m, profileName) {
   try {
-    if (!env.WA_CHATS) return;
     // Meta can deliver the same message twice: answer each one only once
-    const seenKey = "seen:" + m.id;
-    if (await env.WA_CHATS.get(seenKey)) return;
-    await env.WA_CHATS.put(seenKey, "1", { expirationTtl: 60 * 60 * 24 });
+    const seen = (await storage.get("seen")) || [];
+    if (seen.includes(m.id)) return;
+    await storage.put("seen", [...seen, m.id].slice(-50));
 
     const from = m.from;
     markRead(env, m.id).catch(() => {});
@@ -171,13 +199,7 @@ async function replyTo(env, m, profileName) {
     }
 
     // Recent conversation with this customer
-    const histKey = "chat:" + from;
-    let history = [];
-    try {
-      history = JSON.parse((await env.WA_CHATS.get(histKey)) || "[]");
-    } catch {
-      history = [];
-    }
+    let history = (await storage.get("history")) || [];
     history.push({ role: "user", content: text });
     history = history.slice(-HISTORY_TURNS);
     while (history.length && history[0].role !== "user") history.shift();
@@ -188,7 +210,8 @@ async function replyTo(env, m, profileName) {
       type: "text",
       text:
         WHATSAPP_RULES.replace("{PHONE}", phone) +
-        (profileName ? `\n- Their WhatsApp profile name is "${String(profileName).slice(0, 60)}". Confirm their real name before booking.` : ""),
+        (profileName ? `
+- Their WhatsApp profile name is "${String(profileName).slice(0, 60)}". Confirm their real name before booking.` : ""),
     });
 
     let reply = "";
@@ -214,7 +237,8 @@ async function replyTo(env, m, profileName) {
     }
 
     history.push({ role: "assistant", content: reply });
-    await env.WA_CHATS.put(histKey, JSON.stringify(history.slice(-HISTORY_TURNS)), { expirationTtl: HISTORY_TTL });
+    await storage.put("history", history.slice(-HISTORY_TURNS));
+    await storage.setAlarm(Date.now() + HISTORY_TTL * 1000);
     await sendText(env, from, reply);
   } catch (e) {
     console.error("WhatsApp handler error", e);

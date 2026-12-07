@@ -4,6 +4,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { handleWhatsApp, whatsappSetup } from "./whatsapp.js";
+export { ChatStore } from "./whatsapp.js";
 
 // Websites that are allowed to use this chat backend
 const ALLOWED_ORIGINS = [
@@ -54,6 +55,10 @@ Booking a free consultation in the chat:
   5. City and country
   6. Best day and time for the studio to call or WhatsApp them
   Email address is optional: ask once, and accept "no".
+- Before each reply, check the whole conversation for details already given. Never ask again for something the visitor already answered; ask only for what is still missing.
+- A plan name (Starter, Business or Premium) is a complete answer to item 4. Do not ask about pages or features after they pick a plan, unless they want to add something.
+- If the visitor says they are not sure what they need, recommend one plan in one sentence based on their type of business (for example Starter for a simple shop or consultant, Business for a restaurant or clinic that needs Maps and a gallery, Premium for a catalogue or menu), then ask if that plan is fine. Do not repeat earlier questions.
+- If the visitor changes an answer (for example a different business type), use the newest answer.
 - Use only what the visitor actually told you. Never guess or fill in details yourself. If something is unclear, ask again.
 - When you have everything, show a short summary and ask the visitor to confirm it is correct.
 - Only after the visitor confirms, call the save_booking tool once. If they later want to change a detail, call it again with the corrected details.
@@ -154,7 +159,7 @@ function cleanMessages(input) {
 export async function askClaude(env, system, messages, savedText) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
   const request = {
-    model: "claude-haiku-5-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 2048,
     output_config: { effort: "low" },
     system,
