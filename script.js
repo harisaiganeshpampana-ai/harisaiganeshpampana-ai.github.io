@@ -29,12 +29,12 @@ const SETTINGS = {
   // US: your PayPal.me name (from paypal.me/YOURNAME), without "paypal.me/".
   // Leave a link empty "" and that button sends the customer to the contact page instead.
   payments: {
-    starterAdvance:  "",   // Rs 5,000
-    starterBalance:  "",   // Rs 5,000
-    businessAdvance: "",   // Rs 9,000
-    businessBalance: "",   // Rs 9,000
-    premiumAdvance:  "",   // Rs 12,500
-    premiumBalance:  "",   // Rs 12,500
+    starterAdvance:  "https://rzp.io/rzp/Oc2Nga0",   // Rs 5,000
+    starterBalance:  "https://rzp.io/rzp/eRfdyEqi",   // Rs 5,000
+    businessAdvance: "https://rzp.io/rzp/AgxJVIYZ",   // Rs 9,000
+    businessBalance: "https://rzp.io/rzp/QBAkcKC",   // Rs 9,000
+    premiumAdvance:  "https://rzp.io/rzp/nvIfR3zC",   // Rs 12,500
+    premiumBalance:  "https://rzp.io/rzp/rj4S2WQ5",   // Rs 12,500
     paypalName:      ""
   },
 
