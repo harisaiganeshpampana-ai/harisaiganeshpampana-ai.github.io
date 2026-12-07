@@ -11,7 +11,7 @@ const SETTINGS = {
   phone: "+919346825634",
 
   // Your Instagram username, without the @
-  instagram: "YOUR_INSTAGRAM",
+  instagram: "lrwebstudioservice",
 
   // The first message that appears when someone opens WhatsApp chat
   whatsappMessage: "Hi LR Web Studio, I just filled the form on your website. I'd like a free consultation.",
