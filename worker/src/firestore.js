@@ -43,12 +43,12 @@ async function accessToken(sa) {
 
 export async function saveBooking(env, booking, extra = {}) {
   if (!env.FIREBASE_SA) {
-    console.warn("FIREBASE_SA not set: WhatsApp booking not saved to admin portal");
+    console.warn("FIREBASE_SA not set: booking not saved to admin portal");
     return false;
   }
   const sa = JSON.parse(String(env.FIREBASE_SA).trim());
   const token = await accessToken(sa);
-  const doc = { ...booking, ...extra, status: "booked", uid: "whatsapp:" + (extra.whatsapp || booking.phone || "") };
+  const doc = { ...booking, ...extra, status: "booked", uid: extra.uid || "whatsapp:" + (extra.whatsapp || booking.phone || "") };
   const fields = {};
   for (const [k, v] of Object.entries(doc)) fields[k] = { stringValue: String(v ?? "") };
   fields.createdAt = { timestampValue: new Date().toISOString() };

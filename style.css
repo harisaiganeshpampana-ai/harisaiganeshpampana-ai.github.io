@@ -1255,6 +1255,7 @@ a.fab { text-decoration: none; }
 .admin-source { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 6px; font-size: .7rem; font-weight: 700; vertical-align: middle; }
 .admin-source--wa { background: #dcfce7; color: #15803d; }
 .admin-source--web { background: #eef2fd; color: #2252d6; }
+.admin-source--form { background: #e0f2fe; color: #0369a1; }
 
 /* ===== Privacy policy (legal text) ===== */
 .legal { max-width: 760px; }

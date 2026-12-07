@@ -429,7 +429,8 @@ async function start() {
     const head = el("div", "admin-card__head");
     const left = el("div");
     const h3 = el("h3", "", b.name || "No name");
-    h3.appendChild(el("span", "admin-source admin-source--" + (b.source === "whatsapp" ? "wa" : "web"), b.source === "whatsapp" ? "WhatsApp" : "Website"));
+    const src = b.source === "whatsapp" ? ["wa", "WhatsApp"] : b.source === "contact form" ? ["form", "Contact form"] : ["web", "Website"];
+    h3.appendChild(el("span", "admin-source admin-source--" + src[0], src[1]));
     left.appendChild(h3);
     const date = b.createdAt?.seconds ? new Date(b.createdAt.seconds * 1000).toLocaleString() : "";
     left.appendChild(el("p", "admin-card__date", date));
@@ -456,7 +457,7 @@ async function start() {
     add("Phone", b.phone, digits ? "tel:+" + digits : "");
     add("Email", b.email, b.email ? "mailto:" + b.email : "");
     add("Account", b.account_email, b.account_email && b.account_email !== b.email ? "mailto:" + b.account_email : "");
-    add("Business", b.business_name ? b.business_name + " (" + b.business_type + ")" : b.business_type);
+    add("Business", b.business_name ? b.business_name + (b.business_type ? " (" + b.business_type + ")" : "") : b.business_type);
     add("Needs", b.requirements);
     add("Location", b.location);
     add("Best time", b.preferred_time);

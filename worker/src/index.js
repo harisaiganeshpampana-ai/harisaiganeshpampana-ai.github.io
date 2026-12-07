@@ -4,6 +4,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { handleWhatsApp, whatsappSetup } from "./whatsapp.js";
+import { saveBooking } from "./firestore.js";
 export { ChatStore } from "./whatsapp.js";
 
 // Websites that are allowed to use this chat backend
@@ -222,6 +223,33 @@ export function savedNote(input) {
   };
 }
 
+// Contact form request -> Firestore "bookings" (shows in the admin portal as "Contact form")
+async function saveLead(env, body, origin) {
+  const f = (k, max) => (body && typeof body[k] === "string" ? body[k].replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, max) : "");
+  if (body && body._honey) return json({ ok: true }, 200, origin); // spam bot
+  const lead = {
+    name: f("name", 80),
+    phone: f("phone", 30),
+    email: f("email", 120),
+    business_name: f("business", 120),
+    business_type: "",
+    requirements: f("message", 1000) || "Free consultation request",
+    location: f("country", 60),
+    preferred_time: "",
+  };
+  if (!lead.name || !/\d{6,}/.test(lead.phone.replace(/\D/g, "")) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) {
+    return json({ error: "Please fill in your name, a valid email and your phone number." }, 400, origin);
+  }
+  try {
+    const ok = await saveBooking(env, lead, { source: "contact form", uid: "form:" + lead.email.toLowerCase() });
+    if (!ok) return json({ error: "Not saved" }, 503, origin);
+    return json({ ok: true }, 200, origin);
+  } catch (e) {
+    console.error("lead save failed", e);
+    return json({ error: "Not saved" }, 502, origin);
+  }
+}
+
 export function baseSystem() {
   return [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }];
 }
@@ -256,6 +284,10 @@ export default {
     } catch {
       return json({ error: "Invalid request" }, 400, origin);
     }
+
+    // Contact page form: save the request to the admin portal
+    if (url.pathname === "/lead") return saveLead(env, body, origin);
+
     const messages = cleanMessages(body && body.messages);
     if (!messages) return json({ error: "Invalid messages" }, 400, origin);
 

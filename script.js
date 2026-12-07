@@ -233,16 +233,29 @@ document.addEventListener("DOMContentLoaded", function () {
     submitBtn.disabled = true;
     submitBtn.textContent = "Sending...";
 
-    fetch("https://formsubmit.co/ajax/" + SETTINGS.email, {
+    // 1) Save to the admin portal (through the chat Worker)
+    const saveToPortal = SETTINGS.aiChatUrl
+      ? fetch(SETTINGS.aiChatUrl.replace(/\/+$/, "") + "/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        }).then(function (res) { return res.ok; }).catch(function () { return false; })
+      : Promise.resolve(false);
+
+    // 2) Also email it to the studio (FormSubmit)
+    const sendEmail = fetch("https://formsubmit.co/ajax/" + SETTINGS.email, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(data)
     })
       .then(function (res) { return res.json(); })
-      .then(function (result) {
-        if (String(result.success) !== "true" && !/activat/i.test(result.message || "")) {
-          throw new Error(result.message || "Failed");
-        }
+      .then(function (result) { return String(result.success) === "true" || /activat/i.test(result.message || ""); })
+      .catch(function () { return false; });
+
+    // The request counts as sent if either one worked
+    Promise.all([saveToPortal, sendEmail])
+      .then(function (results) {
+        if (!results[0] && !results[1]) throw new Error("Failed");
         localStorage.setItem("lr_form_sent", "yes");
         if (lrLoginOn() && !lrUser()) {
           form.reset();
