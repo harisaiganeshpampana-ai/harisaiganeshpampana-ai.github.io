@@ -1255,3 +1255,12 @@ a.fab { text-decoration: none; }
 .admin-source { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 6px; font-size: .7rem; font-weight: 700; vertical-align: middle; }
 .admin-source--wa { background: #dcfce7; color: #15803d; }
 .admin-source--web { background: #eef2fd; color: #2252d6; }
+
+/* ===== Privacy policy (legal text) ===== */
+.legal { max-width: 760px; }
+.legal__date { color: var(--muted, #5b6b7f); font-size: .95rem; margin-bottom: 1.5rem; }
+.legal h2 { font-size: 1.3rem; margin: 2rem 0 .6rem; }
+.legal p, .legal li { line-height: 1.7; }
+.legal ul { padding-left: 1.2rem; margin: .5rem 0 1rem; }
+.legal li { margin-bottom: .4rem; }
+.footer__bottom a { color: inherit; text-decoration: underline; }

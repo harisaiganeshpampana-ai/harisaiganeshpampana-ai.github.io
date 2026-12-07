@@ -1,4 +1,4 @@
-name = "lr-web-studio-chat"
+﻿name = "lr-web-studio-chat"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
@@ -13,7 +13,7 @@ id = "735d323368a943539c715ccc148eeaee"
 
 [vars]
 # Meta Graph API version used for WhatsApp
-GRAPH_VERSION = "v23.0"
+GRAPH_VERSION = "v25.0"
 
 # WhatsApp secrets (added with "npx wrangler secret put NAME"):
 # WA_TOKEN, WA_PHONE_ID, WA_APP_SECRET, WA_VERIFY_TOKEN, FIREBASE_SA

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy policy | LR Web Studio</title>
+  <meta name="description" content="How LR Web Studio collects, uses and protects your information on our website, AI assistant and WhatsApp.">
+  <meta name="theme-color" content="#0f172a">
+  <meta property="og:title" content="Privacy policy | LR Web Studio">
+  <meta property="og:description" content="How LR Web Studio collects, uses and protects your information on our website, AI assistant and WhatsApp.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Opening animation: shown only the first time someone visits -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        if (localStorage.getItem("lr_intro_seen") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        localStorage.setItem("lr_intro_seen", "yes");
+      } catch (e) { return; }
+      d.classList.add("intro");
+      window.lrEndIntro = function () {
+        if (!d.classList.contains("intro") || d.classList.contains("intro-out")) return;
+        d.classList.add("intro-out");
+        setTimeout(function () { d.classList.remove("intro", "intro-out"); }, 700);
+      };
+      setTimeout(window.lrEndIntro, 2600);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ================= OPENING ANIMATION (first visit only) ================= -->
+  <div class="intro-splash" aria-hidden="true" onclick="window.lrEndIntro && window.lrEndIntro()">
+    <div class="intro-splash__box">
+      <svg class="intro-cube" viewBox="20 10 80 84">
+        <defs>
+          <linearGradient id="ilf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6bf0"/><stop offset="1" stop-color="#1f4fd1"/></linearGradient>
+          <linearGradient id="irf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3fae"/><stop offset="1" stop-color="#14318c"/></linearGradient>
+          <linearGradient id="ilf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1aa5ec"/><stop offset="1" stop-color="#0b86d1"/></linearGradient>
+          <linearGradient id="irf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a6fb8"/><stop offset="1" stop-color="#075a99"/></linearGradient>
+        </defs>
+        <g class="intro-cube__lower">
+          <path d="M60 38 96 56 60 74 24 56z" fill="#bfe6fb"/>
+          <path d="M24 56 60 74v16L24 72z" fill="url(#ilf2)"/>
+          <path d="M60 74 96 56v16L60 90z" fill="url(#irf2)"/>
+        </g>
+        <g class="intro-cube__upper">
+          <path d="M60 14 96 32 60 50 24 32z" fill="#eaf6fe" stroke="#5bb8ef" stroke-width="1.2" stroke-linejoin="round"/>
+          <g class="intro-cube__grid" stroke="#8fd0f5" stroke-width="1.1" fill="none">
+            <path pathLength="1" d="M33 27.5 69 45.5"/><path pathLength="1" d="M42 23 78 41"/><path pathLength="1" d="M51 18.5 87 36.5"/>
+            <path pathLength="1" d="M69 18.5 33 36.5"/><path pathLength="1" d="M78 23 42 41"/><path pathLength="1" d="M87 27.5 51 45.5"/>
+          </g>
+          <path d="M24 32 60 50v16L24 48z" fill="url(#ilf)"/>
+          <path d="M60 50 96 32v16L60 66z" fill="url(#irf)"/>
+        </g>
+      </svg>
+      <p class="intro-splash__name">LR Web Studio</p>
+      <p class="intro-splash__tag">Digital Design &amp; Development</p>
+      <div class="intro-splash__bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ================= HEADER / MENU (same on every page) ================= -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" aria-label="LR Web Studio home">
+        <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+        <span class="logo__text">LR Web Studio</span>
+      </a>
+
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="nav">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="work.html">Work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="assistant.html">AI Assistant</a>
+        <a href="login.html" class="nav__login js-login-link"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></a>
+        <a href="contact.html" class="btn btn--small">Free consultation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">Privacy</p>
+        <h1>Privacy policy</h1>
+        <p>How LR Web Studio collects, uses and protects your information.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container legal">
+        <p class="legal__date">Last updated: 7 December 2026</p>
+
+        <p>LR Web Studio ("we", "us") builds websites for businesses in India and the United States. This policy explains what information we collect when you use our website, our AI assistant or our WhatsApp chat, and how we use it. If you have any questions, email us at <a class="js-email" href="mailto:lrwebstudioservice@gmail.com">lrwebstudioservice@gmail.com</a>.</p>
+
+        <h2>Information we collect</h2>
+        <ul>
+          <li><strong>Account details:</strong> when you log in with Google or email, we receive your name and email address.</li>
+          <li><strong>Booking details:</strong> when you book a consultation on our website, with our AI assistant or on WhatsApp, we collect your name, phone or WhatsApp number, email, business name, the type of website you need, and your preferred date and time.</li>
+          <li><strong>Messages:</strong> the messages you send to our AI assistant on the website or to our WhatsApp number, and your WhatsApp profile name and number.</li>
+          <li><strong>Payments:</strong> payments are handled by our payment providers (such as Razorpay or PayPal). We never see or store your card number, UPI PIN or bank login. We only receive a confirmation of the payment.</li>
+        </ul>
+
+        <h2>How we use your information</h2>
+        <ul>
+          <li>To answer your questions and book and hold your consultation.</li>
+          <li>To contact you about your project by WhatsApp, phone or email.</li>
+          <li>To show your bookings and project progress in your account.</li>
+          <li>To keep our website and chat safe from spam and misuse.</li>
+        </ul>
+        <p>We do not sell your information, and we do not use it for advertising.</p>
+
+        <h2>AI assistant</h2>
+        <p>Our website chat and WhatsApp chat are answered by an AI assistant. Your messages are processed by our AI provider (Anthropic) only to write the replies. A person from our team may also read the conversation and reply to you personally.</p>
+
+        <h2>Services we use</h2>
+        <p>We share information only with the services that help us run LR Web Studio:</p>
+        <ul>
+          <li>Google Firebase: login and storing bookings and accounts.</li>
+          <li>Cloudflare: running our AI assistant securely.</li>
+          <li>Anthropic: the AI that writes chat replies.</li>
+          <li>Meta (WhatsApp Business Platform): sending and receiving WhatsApp messages.</li>
+          <li>FormSubmit: emailing booking details to our team.</li>
+          <li>Razorpay and PayPal: processing payments.</li>
+          <li>GitHub Pages: hosting this website.</li>
+        </ul>
+        <p>Each of these services has its own privacy policy and protects your data under it.</p>
+
+        <h2>How long we keep it</h2>
+        <ul>
+          <li>WhatsApp chat history used by the AI assistant is deleted automatically after 7 days without new messages.</li>
+          <li>Bookings and account details are kept while you are our customer, and for as long as needed for our records, unless you ask us to delete them.</li>
+        </ul>
+
+        <h2>Your choices and data deletion</h2>
+        <p>You can ask us at any time to see, correct or delete your information. To delete your data, email <a class="js-email" href="mailto:lrwebstudioservice@gmail.com">lrwebstudioservice@gmail.com</a> or send "Delete my data" on WhatsApp, with the email or phone number you used. We will delete your bookings, account and chat history within 30 days and confirm by email or WhatsApp.</p>
+        <p>You can stop WhatsApp messages from us at any time by replying "Stop" or blocking our number.</p>
+
+        <h2>Security</h2>
+        <p>We use secure connections (HTTPS), trusted providers, and access limited to our team to protect your information. No system is completely secure, but we work to keep your data safe.</p>
+
+        <h2>Children</h2>
+        <p>Our services are for businesses and are not meant for children under 13. We do not knowingly collect information from children.</p>
+
+        <h2>Changes to this policy</h2>
+        <p>We may update this policy from time to time. The latest version is always on this page, with the date it was last updated.</p>
+
+        <h2>Contact</h2>
+        <p>LR Web Studio, India and United States<br>
+        Email: <a class="js-email" href="mailto:lrwebstudioservice@gmail.com">lrwebstudioservice@gmail.com</a></p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER (same on every page) ================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a href="index.html" class="logo logo--light">
+            <img class="logo__icon" src="logo-icon.svg" width="38" height="40" alt="">
+            <span class="logo__text">LR Web Studio</span>
+          </a>
+          <p>Fast, mobile-friendly websites for every kind of business in India and the United States.</p>
+        </div>
+        <div>
+          <h4>Pages</h4>
+          <nav class="footer__nav" aria-label="Footer">
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="work.html">Work</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="assistant.html">AI Assistant</a>
+          </nav>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <nav class="footer__nav">
+            <a href="contact.html">Free consultation</a>
+            <a href="pay.html">Make a payment</a>
+            <a class="js-email" href="mailto:lrwebstudioservice@gmail.com">lrwebstudioservice@gmail.com</a>
+            <a class="js-instagram" href="#" target="_blank" rel="noopener">Instagram</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>&copy; <span id="year">2026</span> LR Web Studio. All rights reserved.</p>
+        <p><a href="privacy.html">Privacy policy</a> &middot; India &middot; United States</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+  <script type="module" src="auth.js"></script>
+</body>
+</html>
