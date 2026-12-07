@@ -8,7 +8,7 @@ const SETTINGS = {
 
   // WhatsApp and phone number: country code + number, digits only (91 = India)
   whatsapp: "917060075690",
-  phone: "+919346825634",
+  phone: "+917060075690",
 
   // Your Instagram username, without the @
   instagram: "lrwebstudioservice",
