@@ -10,7 +10,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { DurableObject } from "cloudflare:workers";
-import { askClaude, baseSystem } from "./index.js";
+import { askClaude, baseSystem, savedNote } from "./index.js";
 import { saveBooking } from "./firestore.js";
 
 const HISTORY_TURNS = 24; // messages kept per customer
@@ -89,6 +89,12 @@ export async function whatsappSetup(request, env) {
   try {
     body = await request.json();
   } catch {}
+  // Clear one customer's chat memory: {"reset":"919876543210"}
+  if (body.reset && env.CHATS) {
+    const num = String(body.reset).replace(/\D/g, "");
+    await env.CHATS.get(env.CHATS.idFromName(num)).reset();
+    return Response.json({ reset: num });
+  }
   const pin = String(body.pin || "");
   const waba = String(body.waba || "").replace(/\D/g, "");
   if (!/^\d{6}$/.test(pin) || !waba) return new Response("Need a 6-digit pin and waba id", { status: 400 });
@@ -169,6 +175,13 @@ export class ChatStore extends DurableObject {
     return run;
   }
 
+  // Clear this customer's chat memory (used from the setup step)
+  async reset() {
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+    return true;
+  }
+
   // Forget the conversation after 7 days of silence
   async alarm() {
     await this.ctx.storage.deleteAll();
@@ -214,6 +227,18 @@ async function replyTo(env, storage, m, profileName) {
         `Thank you${first ? ", " + first : ""}! We have received your consultation booking from our website. ` +
         "The LR Web Studio team will contact you here on WhatsApp at the time you chose. " +
         "If you want to change any detail or have a question, just send it here.";
+      const field = (k) => ((text.match(new RegExp("^" + k + ":[ \\t]*(.+)$", "im")) || [])[1] || "").trim();
+      const biz = field("Business");
+      await storage.put("saved", {
+        name: field("Name"),
+        phone: field("Phone") || "+" + from,
+        email: field("Email"),
+        business_name: "",
+        business_type: biz,
+        requirements: field("Needs"),
+        location: field("Location"),
+        preferred_time: field("Best time to contact"),
+      });
       history.push({ role: "assistant", content: reply });
       await storage.put("history", history.slice(-HISTORY_TURNS));
       await storage.setAlarm(Date.now() + HISTORY_TTL * 1000);
@@ -231,6 +256,11 @@ async function replyTo(env, storage, m, profileName) {
 - Their WhatsApp profile name is "${String(profileName).slice(0, 60)}". Confirm their real name before booking.` : ""),
     });
 
+    // Remember saved bookings as a fact, so the AI never re-saves or apologises
+    const saved = await storage.get("saved");
+    const note = saved ? savedNote(saved) : null;
+    if (note) system.push(note);
+
     let reply = "";
     try {
       const out = await askClaude(
@@ -240,9 +270,11 @@ async function replyTo(env, storage, m, profileName) {
         "Saved. The studio has the booking and will contact the customer here on WhatsApp at the chosen time."
       );
       if (out.booking) {
-        await saveBooking(env, out.booking, { source: "whatsapp", whatsapp: phone }).catch((e) =>
-          console.error("Could not save WhatsApp booking", e)
-        );
+        const ok = await saveBooking(env, out.booking, { source: "whatsapp", whatsapp: phone }).catch((e) => {
+          console.error("Could not save WhatsApp booking", e);
+          return false;
+        });
+        if (ok) await storage.put("saved", out.booking);
       }
       reply = out.refused
         ? "Sorry, I can't help with that here. Ask me anything about getting a website for your business."

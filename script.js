@@ -462,6 +462,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const chatForm = root.querySelector(".chat__form");
     const input = chatForm.querySelector("input");
     const history = []; // conversation sent to the AI (visitor + assistant turns)
+    let savedBooking = null; // booking already saved in this chat (so the AI never saves it twice)
 
     function addMsg(text, who, buttons) {
       const m = document.createElement("div");
@@ -522,7 +523,8 @@ document.addEventListener("DOMContentLoaded", function () {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             messages: history.slice(-30),
-            profile: lrUser() ? { name: lrUser().name, email: lrUser().email } : undefined
+            profile: lrUser() ? { name: lrUser().name, email: lrUser().email } : undefined,
+            saved: savedBooking || undefined
           })
         }).then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); });
       }
@@ -539,6 +541,7 @@ document.addEventListener("DOMContentLoaded", function () {
           const reply = r.data.reply;
           history.push({ role: "assistant", content: reply });
           if (r.data.booking) {
+            savedBooking = r.data.booking;
             addMsg(reply, "bot");
             handleBooking(r.data.booking, body);
           } else {

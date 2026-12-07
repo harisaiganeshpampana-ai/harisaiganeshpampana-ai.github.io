@@ -61,7 +61,8 @@ Booking a free consultation in the chat:
 - If the visitor changes an answer (for example a different business type), use the newest answer.
 - Use only what the visitor actually told you. Never guess or fill in details yourself. If something is unclear, ask again.
 - When you have everything, show a short summary and ask the visitor to confirm it is correct.
-- Never say a booking is booked, saved or confirmed unless you called save_booking in this turn and it returned "Saved". Before that, only show the summary and ask them to confirm.
+- Never say a booking is booked, saved or confirmed unless save_booking returned "Saved" in this turn, or a "Booking already saved" note below says so. Before that, only show the summary and ask them to confirm.
+- If a "Booking already saved" note is present, the booking is done: never apologise for it or save it again. Only call save_booking again if the visitor asks to change a detail.
 - Only after the visitor confirms, call the save_booking tool once. If they later want to change a detail, call it again with the corrected details.
 - After saving, thank them, tell them the studio will contact them on WhatsApp at the time they chose, and that they can also tap the "Send on WhatsApp" button that appears to message the studio straight away.
 - The visitor's details are used only to contact them about their website.`;
@@ -206,6 +207,21 @@ export async function askClaude(env, system, messages, savedText) {
   return { reply, booking, refused: false };
 }
 
+// System note telling the AI that this customer's booking is already saved
+export function savedNote(input) {
+  const b = cleanBooking(input);
+  if (!b) return null;
+  return {
+    type: "text",
+    text:
+      "Booking already saved for this visitor (it is in the studio's system, nothing more to do): " +
+      `name ${b.name}; phone ${b.phone}; business ${b.business_name || "-"} (${b.business_type}); ` +
+      `needs ${b.requirements}; location ${b.location}; best time ${b.preferred_time}` +
+      (b.email ? `; email ${b.email}` : "") +
+      ". Do not save it again unless they ask to change a detail.",
+  };
+}
+
 export function baseSystem() {
   return [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }];
 }
@@ -264,6 +280,10 @@ export default {
         });
       }
     }
+
+    // Booking already saved earlier in this chat (sent back by the website)
+    const note = body && body.saved ? savedNote(body.saved) : null;
+    if (note) system.push(note);
 
     try {
       const out = await askClaude(
