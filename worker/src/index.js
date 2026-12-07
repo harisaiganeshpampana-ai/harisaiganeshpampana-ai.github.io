@@ -3,7 +3,7 @@
 // It never appears in the website files.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { handleWhatsApp } from "./whatsapp.js";
+import { handleWhatsApp, whatsappSetup } from "./whatsapp.js";
 
 // Websites that are allowed to use this chat backend
 const ALLOWED_ORIGINS = [
@@ -210,6 +210,7 @@ export default {
 
     // WhatsApp (Meta) webhook: no browser, no CORS
     if (url.pathname === "/whatsapp") return handleWhatsApp(request, env, ctx);
+    if (url.pathname === "/whatsapp/setup") return whatsappSetup(request, env);
 
     const origin = request.headers.get("Origin") || "";
     const allowed = ALLOWED_ORIGINS.includes(origin);

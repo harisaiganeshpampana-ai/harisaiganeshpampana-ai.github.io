@@ -75,6 +75,38 @@ function markRead(env, messageId) {
   });
 }
 
+// One-time setup for a new phone number, run by the owner:
+//   POST /whatsapp/setup  with header "X-Setup-Key: <WA_VERIFY_TOKEN>" and JSON {"pin":"123456","waba":"<Messaging/WhatsApp account ID>"}
+// Registers the number for Cloud API and subscribes this app to the account's webhooks.
+export async function whatsappSetup(request, env) {
+  const key = sec(env, "WA_VERIFY_TOKEN");
+  if (request.method !== "POST" || !key || request.headers.get("X-Setup-Key") !== key) {
+    return new Response("Forbidden", { status: 403 });
+  }
+  let body = {};
+  try {
+    body = await request.json();
+  } catch {}
+  const pin = String(body.pin || "");
+  const waba = String(body.waba || "").replace(/\D/g, "");
+  if (!/^\d{6}$/.test(pin) || !waba) return new Response("Need a 6-digit pin and waba id", { status: 400 });
+
+  const version = env.GRAPH_VERSION || "v23.0";
+  const call = async (path, payload) => {
+    const res = await fetch(`https://graph.facebook.com/${version}/${path}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${sec(env, "WA_TOKEN")}`, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    return { status: res.status, body: await res.json().catch(() => ({})) };
+  };
+  const register = await call(`${sec(env, "WA_PHONE_ID")}/register`, { messaging_product: "whatsapp", pin });
+  const subscribe = await call(`${waba}/subscribed_apps`, {});
+  return new Response(JSON.stringify({ register, subscribe }, null, 2), {
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
 export async function handleWhatsApp(request, env, ctx) {
   const url = new URL(request.url);
 

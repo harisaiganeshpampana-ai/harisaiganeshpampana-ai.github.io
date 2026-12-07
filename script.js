@@ -7,7 +7,7 @@ const SETTINGS = {
   email: "lrwebstudioservice@gmail.com",
 
   // WhatsApp and phone number: country code + number, digits only (91 = India)
-  whatsapp: "919346825634",
+  whatsapp: "917060075690",
   phone: "+919346825634",
 
   // Your Instagram username, without the @
