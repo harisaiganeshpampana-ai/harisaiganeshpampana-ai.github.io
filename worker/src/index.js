@@ -61,6 +61,7 @@ Booking a free consultation in the chat:
 - If the visitor changes an answer (for example a different business type), use the newest answer.
 - Use only what the visitor actually told you. Never guess or fill in details yourself. If something is unclear, ask again.
 - When you have everything, show a short summary and ask the visitor to confirm it is correct.
+- Never say a booking is booked, saved or confirmed unless you called save_booking in this turn and it returned "Saved". Before that, only show the summary and ask them to confirm.
 - Only after the visitor confirms, call the save_booking tool once. If they later want to change a detail, call it again with the corrected details.
 - After saving, thank them, tell them the studio will contact them on WhatsApp at the time they chose, and that they can also tap the "Send on WhatsApp" button that appears to message the studio straight away.
 - The visitor's details are used only to contact them about their website.`;

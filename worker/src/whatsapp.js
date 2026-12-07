@@ -23,7 +23,8 @@ const WHATSAPP_RULES = `This conversation is happening on WhatsApp, not on the w
 - Keep replies short and friendly, like a WhatsApp message. Plain text only, no markdown. Use simple dashes for lists.
 - For payments, share this link: https://harisaiganeshpampana-ai.github.io/pay.html
 - For the portfolio, share: https://harisaiganeshpampana-ai.github.io/work.html
-- If the customer asks to talk to a person, say the studio team will reply here personally as soon as possible.`;
+- If the customer asks to talk to a person, say the studio team will reply here personally as soon as possible.
+- If earlier in this chat the customer sent a "New consultation booking (from LR Web Studio website)" message, that booking is already saved. Do not book it again; only call save_booking if they ask to change a detail.`;
 
 // Secrets can pick up stray spaces or line breaks when pasted: clean them
 function sec(env, name) {
@@ -203,6 +204,22 @@ async function replyTo(env, storage, m, profileName) {
     history.push({ role: "user", content: text });
     history = history.slice(-HISTORY_TURNS);
     while (history.length && history[0].role !== "user") history.shift();
+
+    // A booking already saved on the website, sent here with the "Send on WhatsApp" button:
+    // just confirm it (it is already in the admin portal), do not book it again.
+    if (/^new consultation booking \(from lr web studio website\)/i.test(text)) {
+      const nameMatch = text.match(/^Name:\s*(.+)$/im);
+      const first = nameMatch ? nameMatch[1].trim().split(/\s+/)[0].slice(0, 30) : "";
+      const reply =
+        `Thank you${first ? ", " + first : ""}! We have received your consultation booking from our website. ` +
+        "The LR Web Studio team will contact you here on WhatsApp at the time you chose. " +
+        "If you want to change any detail or have a question, just send it here.";
+      history.push({ role: "assistant", content: reply });
+      await storage.put("history", history.slice(-HISTORY_TURNS));
+      await storage.setAlarm(Date.now() + HISTORY_TTL * 1000);
+      await sendText(env, from, reply);
+      return;
+    }
 
     const system = baseSystem();
     const phone = "+" + from;
